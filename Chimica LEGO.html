@@ -1,0 +1,4141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Chimica LEGO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      touch-action: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* BARRA SUPERIORE UNICA (ALTEZZA MAX 68PX) */
+    .topbar {
+      height: 68px;
+      min-height: 68px;
+      max-height: 68px;
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 4px;
+      padding: 0 6px;
+      z-index: 50;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .topbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .group {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 3px;
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    .divider {
+      width: 1px;
+      height: 38px;
+      background: #e2e8f0;
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    /* PULSANTI MATTONCINI NELLA BARRA */
+    .palette-brick-btn {
+      height: 48px;
+      min-width: 34px;
+      padding: 3px 5px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
+    }
+    .palette-brick-btn:active {
+      transform: scale(0.93);
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    /* PULSANTI LEGAMI & GETTONI */
+    .tool-btn {
+      height: 44px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: all 0.12s ease;
+    }
+    .tool-btn:active {
+      transform: scale(0.94);
+    }
+    .tool-btn.active {
+      background: #4f46e5;
+      border-color: #3730a3;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+    }
+
+    .token-btn {
+      height: 44px;
+      min-width: 32px;
+      padding: 0 5px;
+      border-radius: 10px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+    .token-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* PULSANTI AZIONE DESTRA */
+    .action-btn {
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      touch-action: none;
+    }
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-options {
+      background: #334155;
+      box-shadow: 0 2px 0 #0f172a;
+    }
+
+    .btn-3d {
+      background: #4f46e5;
+      box-shadow: 0 2px 0 #3730a3;
+    }
+    .btn-3d.is-3d {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    .btn-save {
+      background: #059669;
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-clear {
+      background: #e11d48;
+      box-shadow: 0 2px 0 #9f1239;
+    }
+    .btn-clear.trash-hover {
+      background: #be123c;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35);
+    }
+
+    /* LAVAGNA CENTRALE 2D */
+    .board {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(#cbd5e1 1.6px, transparent 1.6px),
+        linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 14px 14px, 0 0, 0 0;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .board-world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    .bonds-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .items-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* INDICATORE SNAP MEZZA CELLA PER GETTONI */
+    .snap-guide {
+      position: absolute;
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+      border: 1.5px dashed #4f46e5;
+      border-radius: 8px;
+      background: rgba(79, 70, 229, 0.08);
+    }
+    .snap-guide::before,
+    .snap-guide::after {
+      content: '';
+      position: absolute;
+      background: rgba(79, 70, 229, 0.45);
+    }
+    .snap-guide::before {
+      left: -10px;
+      right: -10px;
+      top: 50%;
+      height: 1px;
+    }
+    .snap-guide::after {
+      top: -10px;
+      bottom: -10px;
+      left: 50%;
+      width: 1px;
+    }
+
+    /* PEZZI SULLA LAVAGNA */
+    .board-item {
+      position: absolute;
+      border-radius: 5px;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      display: grid;
+      transition: box-shadow 0.12s ease;
+    }
+    .board-item.selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    .board-item.bond-source {
+      outline: 3px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .stud-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .stud-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.55),
+        0 1.5px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .board-token {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 2px solid #475569;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      line-height: 1;
+    }
+    .board-token.selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    /* CONTROLLI ZOOM COMPATTI IN ALTO A DESTRA (2D & 3D) */
+    .zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 350;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .zoom-btn:active {
+      transform: scale(0.92);
+      background: #e2e8f0;
+    }
+    .zoom-btn.reset-btn {
+      font-size: 14px;
+      color: #4f46e5;
+    }
+
+    /* MINI MENU CONTESTUALE IPAD ("RUOTA" + "CANCELLA") */
+    .mini-menu {
+      position: absolute;
+      z-index: 400;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 6px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+    .mini-menu.visible {
+      display: flex;
+    }
+
+    .ctx-btn {
+      height: 46px;
+      min-height: 46px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .ctx-btn:active {
+      transform: scale(0.92);
+    }
+    .ctx-rotate {
+      background: #4f46e5;
+    }
+    .ctx-rotate:active {
+      background: #4338ca;
+    }
+    .ctx-size {
+      background: #0ea5e9;
+      min-width: 44px;
+      padding: 0 12px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .ctx-size:active {
+      background: #0284c7;
+    }
+    .ctx-delete {
+      background: #e11d48;
+    }
+    .ctx-delete:active {
+      background: #be123c;
+    }
+
+    /* VISTA 3D NATIVA CANVAS */
+    .view-3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 200;
+      background: #ffffff;
+      display: none;
+      touch-action: none;
+    }
+    .view-3d.visible {
+      display: block;
+    }
+
+    .canvas-3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* BARRA COLORE RAPIDA IN VISTA 3D */
+    .color-bar-3d {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 260;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #334155;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      max-width: calc(100% - 24px);
+      overflow-x: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+    }
+    .color-bar-3d.visible {
+      display: flex;
+    }
+    .swatch-3d {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .swatch-3d:active {
+      transform: scale(0.9);
+    }
+    .color-bar-3d-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: none;
+      background: #334155;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    /* MODALI (SALVA & OPZIONI) */
+    .save-modal, .options-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      touch-action: auto;
+    }
+    .save-modal.visible, .options-modal.visible {
+      display: flex;
+    }
+
+    .save-card, .options-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100dvh - 32px);
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .save-header, .options-header {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .save-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-preview-box {
+      flex: 1;
+      min-height: 180px;
+      padding: 12px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .save-preview-img {
+      max-width: 100%;
+      max-height: calc(100dvh - 180px);
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+      touch-action: auto;
+    }
+
+    .save-footer, .options-footer {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: none;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      touch-action: manipulation;
+    }
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-btn-share {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .modal-btn-primary {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #3730a3;
+    }
+
+    .modal-btn-danger-outline {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+    }
+
+    .modal-btn-close {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* STILI MODALE OPZIONI */
+    .options-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .opt-tab {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: #ffffff;
+      color: #475569;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .opt-tab.active {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .options-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      touch-action: pan-y;
+    }
+
+    .opt-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .opt-panel.active {
+      display: flex;
+    }
+
+    .opt-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .opt-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .opt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .opt-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .opt-input, .opt-select {
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+    .opt-input:focus, .opt-select:focus {
+      border-color: #4f46e5;
+    }
+
+    .opt-color-input {
+      width: 48px;
+      height: 44px;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 2px solid rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .color-swatch.selected {
+      outline: 2.5px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .opt-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+
+    .opt-item-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .opt-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .opt-item-meta {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .opt-item-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .opt-del-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: #ffe4e6;
+      color: #e11d48;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-chip {
+      height: 40px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .quick-chip:active {
+      background: #eef2ff;
+      border-color: #4f46e5;
+    }
+
+    .board-text-label {
+      position: absolute;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #475569;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      white-space: nowrap;
+      padding: 0 6px;
+    }
+    .board-text-label.selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIORE UNICA (ALTEZZA MAX 68PX) -->
+    <header class="topbar">
+      <!-- MATTONCINI LEGO SENZA SCRITTE -->
+      <div class="group" id="palette-bricks"></div>
+
+      <div class="divider"></div>
+
+      <!-- LEGAMI CHIMICI -->
+      <div class="group" id="palette-bonds"></div>
+
+      <div class="divider"></div>
+
+      <!-- GETTONI MATEMATICI & ETICHETTA TESTO "A" -->
+      <div class="group" id="palette-tokens"></div>
+      <button type="button" class="tool-btn" id="btn-add-label" title="Inserisci etichetta formula" style="font-weight:900;font-size:17px;color:#4f46e5;border-color:#a5b4fc;background:#eef2ff;flex-shrink:0;">A</button>
+
+      <div class="divider"></div>
+
+      <!-- AZIONI DESTRA: OPZIONI, 3D, SALVA, SVUOTA -->
+      <div class="group">
+        <button type="button" class="action-btn btn-options" id="btn-options" title="Opzioni">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="pointer-events:none;">
+            <circle cx="12" cy="12" r="3"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span style="pointer-events:none;">Opzioni</span>
+        </button>
+
+        <button type="button" class="action-btn btn-3d" id="btn-3d">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" style="pointer-events:none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span id="btn-3d-text" style="pointer-events:none;">3D</span>
+        </button>
+
+        <button type="button" class="action-btn btn-save" id="btn-save">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" style="pointer-events:none;">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span style="pointer-events:none;">Salva</span>
+        </button>
+
+        <button type="button" class="action-btn btn-clear" id="btn-clear">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" style="pointer-events:none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span style="pointer-events:none;">Svuota</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAVAGNA CENTRALE VUOTA -->
+    <main class="board" id="board">
+      <div class="board-world" id="board-world">
+        <svg class="bonds-svg" id="bonds-layer"></svg>
+        <div class="snap-guide" id="snap-guide"></div>
+        <div class="items-layer" id="items-layer"></div>
+      </div>
+
+      <!-- TASTINI ZOOM COMPATTI IN ALTO A DESTRA (2D & 3D) -->
+      <div class="zoom-controls" id="zoom-controls">
+        <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom avanti">+</button>
+        <button type="button" class="zoom-btn" id="btn-zoom-out" title="Zoom indietro">−</button>
+        <button type="button" class="zoom-btn reset-btn" id="btn-zoom-reset" title="Reset vista">↺</button>
+      </div>
+
+      <!-- MINI-MENU CONTESTUALE IPAD ("−", "+", "RUOTA", "CANCELLA") -->
+      <div class="mini-menu" id="context-menu">
+        <button type="button" class="ctx-btn ctx-size" id="ctx-shrink" title="Diminuisci">−</button>
+        <button type="button" class="ctx-btn ctx-size" id="ctx-grow" title="Allunga">+</button>
+        <button type="button" class="ctx-btn ctx-rotate" id="ctx-rotate" title="Ruota 90°">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" style="pointer-events:none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span style="pointer-events:none;">Ruota</span>
+        </button>
+        <button type="button" class="ctx-btn ctx-delete" id="ctx-delete" title="Cancella">
+          <span style="font-size:15px;pointer-events:none;">✕</span>
+          <span style="pointer-events:none;">Cancella</span>
+        </button>
+      </div>
+
+      <!-- VISTA 3D NATIVA HTML5 CANVAS -->
+      <div class="view-3d" id="view-3d">
+        <canvas class="canvas-3d" id="canvas-3d"></canvas>
+        <div class="color-bar-3d" id="color-bar-3d">
+          <input type="color" class="opt-color-input" id="color-3d-picker" style="width:34px;height:34px;flex-shrink:0;" title="Scegli colore" />
+          <div id="color-3d-swatches" style="display:flex;align-items:center;gap:6px;"></div>
+          <button type="button" class="color-bar-3d-btn" id="color-3d-reset">Base</button>
+          <button type="button" class="color-bar-3d-btn" id="color-3d-close">✕</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FINESTRA OPZIONI (SINGLE SCREEN IPAD) -->
+  <div class="options-modal" id="options-modal">
+    <div class="options-card">
+      <div class="options-header">
+        <div class="save-hint">
+          <span style="font-size:20px;">⚙️</span>
+          <span>Opzioni Tavolozza</span>
+        </div>
+        <button type="button" class="modal-btn modal-btn-close" id="options-close-top" style="height:38px;padding:0 12px;">✕</button>
+      </div>
+
+      <div class="options-tabs">
+        <button type="button" class="opt-tab active" data-tab="bricks">🧱 Mattoncini</button>
+        <button type="button" class="opt-tab" data-tab="bonds">🔗 Legami</button>
+        <button type="button" class="opt-tab" data-tab="tokens">🔢 Numeri & Simboli</button>
+      </div>
+
+      <div class="options-body">
+        <!-- TAB MATTONCINI -->
+        <div class="opt-panel active" id="opt-panel-bricks">
+          <div class="opt-box">
+            <div class="opt-section-title">Nuovo mattoncino</div>
+            <div class="opt-row">
+              <div class="opt-field">
+                <span class="opt-label">Larghezza (stud)</span>
+                <select class="opt-select" id="new-brick-cols">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+              <div class="opt-field">
+                <span class="opt-label">Altezza (stud)</span>
+                <select class="opt-select" id="new-brick-rows">
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <div class="opt-field" style="flex:0 0 auto;min-width:auto;">
+                <span class="opt-label">Colore</span>
+                <input type="color" class="opt-color-input" id="new-brick-color" value="#0ea5e9" />
+              </div>
+            </div>
+            <div class="swatch-row" id="new-brick-swatches"></div>
+            <button type="button" class="modal-btn modal-btn-primary" id="btn-add-brick">+ Aggiungi mattoncino</button>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Cambia colore ai mattoncini esistenti</div>
+            <div class="opt-list" id="opt-bricks-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB LEGAMI -->
+        <div class="opt-panel" id="opt-panel-bonds">
+          <div class="opt-box">
+            <div class="opt-section-title">Nuovo legame chimico</div>
+            <div class="opt-row">
+              <div class="opt-field">
+                <span class="opt-label">Simbolo pulsante</span>
+                <input type="text" class="opt-input" id="new-bond-symbol" maxlength="3" placeholder="es. ⋯ o ➔" value="⋯" />
+              </div>
+              <div class="opt-field">
+                <span class="opt-label">Stile legame</span>
+                <select class="opt-select" id="new-bond-style">
+                  <option value="dashed">Tratteggiato (H / debole)</option>
+                  <option value="single">Linea singola</option>
+                  <option value="double">Linea doppia</option>
+                  <option value="triple">Linea tripla</option>
+                  <option value="arrow">Freccia (dativo)</option>
+                </select>
+              </div>
+              <div class="opt-field" style="flex:0 0 auto;min-width:auto;">
+                <span class="opt-label">Colore</span>
+                <input type="color" class="opt-color-input" id="new-bond-color" value="#4f46e5" />
+              </div>
+            </div>
+            <button type="button" class="modal-btn modal-btn-primary" id="btn-add-bond">+ Aggiungi legame</button>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Legami attivi nella barra</div>
+            <div class="opt-list" id="opt-bonds-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB NUMERI & GETTONI -->
+        <div class="opt-panel" id="opt-panel-tokens">
+          <div class="opt-box">
+            <div class="opt-section-title">Aggiunta rapida numeri e simboli</div>
+            <div class="quick-chips" id="quick-token-chips"></div>
+            <div class="opt-row" style="margin-top:4px;">
+              <div class="opt-field">
+                <span class="opt-label">Numero o simbolo personalizzato (max 3 caratteri)</span>
+                <input type="text" class="opt-input" id="new-token-label" maxlength="3" placeholder="es. 5, 12, −, ⇄" />
+              </div>
+              <button type="button" class="modal-btn modal-btn-primary" id="btn-add-token" style="align-self:flex-end;">+ Aggiungi</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Numeri e simboli nella barra</div>
+            <div class="opt-list" id="opt-tokens-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-footer">
+        <button type="button" class="modal-btn modal-btn-danger-outline" id="btn-reset-defaults">Ripristina predefiniti</button>
+        <button type="button" class="modal-btn modal-btn-close" id="options-close-btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINESTRA INSERIMENTO ETICHETTA TESTO / FORMULA ("A") -->
+  <div class="save-modal" id="label-modal" style="z-index:650;">
+    <div class="save-card" style="max-width:440px;">
+      <div class="save-header">
+        <div class="save-hint">
+          <span style="font-size:20px;font-weight:900;color:#4f46e5;">A</span>
+          <span>Inserisci Etichetta / Formula</span>
+        </div>
+        <button type="button" class="modal-btn modal-btn-close" id="label-close-top" style="height:36px;padding:0 12px;">✕</button>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <input type="text" class="opt-input" id="label-text-input" maxlength="32" placeholder="es. H₂O, CO₂, CH₄, NaCl..." />
+        <div class="quick-chips" id="label-chem-chips"></div>
+      </div>
+      <div class="save-footer" style="justify-content:flex-end;gap:10px;">
+        <button type="button" class="modal-btn modal-btn-close" id="label-cancel-btn">Annulla</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="label-confirm-btn">Inserisci</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINESTRA DI CONFERMA SOVRAPPOSIZIONE -->
+  <div class="save-modal" id="stack-confirm-modal" style="z-index:650;">
+    <div class="save-card" style="max-width:340px;">
+      <div class="save-header" style="justify-content:center;padding:18px 16px;">
+        <div class="save-hint" style="font-size:17px;">
+          <span style="font-size:22px;">🧱</span>
+          <span>Vuoi Sovrapporre?</span>
+        </div>
+      </div>
+      <div class="save-footer" style="justify-content:center;gap:12px;padding:14px 16px;">
+        <button type="button" class="modal-btn modal-btn-close" id="stack-no-btn" style="flex:1;">No</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="stack-yes-btn" style="flex:1;">Sì</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINESTRA DI SALVATAGGIO IN LIBRERIA FOTO (IPADOS) -->
+  <div class="save-modal" id="save-modal">
+    <div class="save-card">
+      <div class="save-header">
+        <div class="save-hint">
+          <span style="font-size:20px;">📸</span>
+          <span>Tieni premuto sull'immagine e tocca "Salva in Foto"</span>
+        </div>
+      </div>
+      <div class="save-preview-box">
+        <img id="save-preview-img" class="save-preview-img" alt="Chimica LEGO" />
+      </div>
+      <div class="save-footer" style="justify-content:flex-end;">
+        <button type="button" class="modal-btn modal-btn-share" id="modal-share-btn">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" style="pointer-events:none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span style="pointer-events:none;">Condividi / Salva in Foto</span>
+        </button>
+        <button type="button" class="modal-btn modal-btn-close" id="modal-close-btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, src, line) {
+      try {
+        var b = document.createElement('div');
+        b.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;z-index:9999;background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font:12px monospace;';
+        b.textContent = 'Errore: ' + msg + ' (riga ' + line + ')';
+        document.body.appendChild(b);
+      } catch (e) {}
+    };
+    /* =========================================================================
+       DEFINIZIONE PREDEFINITA DI MATTONCINI, LEGAMI E GETTONI
+       ========================================================================= */
+    const CELL = 28; // Dimensione cella griglia 28px
+
+    const DEFAULT_BRICK_TYPES = [
+      { id: 'W1', cols: 1, rows: 1, top: '#f8fafc', side: '#cbd5e1', front: '#e2e8f0', border: '#94a3b8', stud: '#ffffff', isDefault: true },
+      { id: 'V1', cols: 1, rows: 1, top: '#7e22ce', side: '#581c87', front: '#6b21a8', border: '#4c1d95', stud: '#9333ea', isDefault: true },
+      { id: 'G1', cols: 1, rows: 1, top: '#84cc16', side: '#4d7c0f', front: '#65a30d', border: '#3f6212', stud: '#a3e635', isDefault: true },
+      { id: 'R2', cols: 2, rows: 1, top: '#dc2626', side: '#991b1b', front: '#b91c1c', border: '#7f1d1d', stud: '#ef4444', isDefault: true },
+      { id: 'D2', cols: 2, rows: 1, top: '#15803d', side: '#14532d', front: '#166534', border: '#052e16', stud: '#22c55e', isDefault: true },
+      { id: 'O2', cols: 2, rows: 1, top: '#f97316', side: '#9a3412', front: '#c2410c', border: '#7c2d12', stud: '#fb923c', isDefault: true },
+      { id: 'B3', cols: 3, rows: 1, top: '#2563eb', side: '#1e3a8a', front: '#1d4ed8', border: '#172554', stud: '#3b82f6', isDefault: true },
+      { id: 'C4', cols: 4, rows: 1, top: '#64748b', side: '#334155', front: '#475569', border: '#1e293b', stud: '#94a3b8', isDefault: true },
+      { id: 'C22', cols: 2, rows: 2, top: '#64748b', side: '#334155', front: '#475569', border: '#1e293b', stud: '#94a3b8', isDefault: true }
+    ];
+
+    const DEFAULT_BOND_TYPES = [
+      { id: 'B1', symbol: '―', title: 'Legame singolo', order: 1, dashed: false, arrow: false, color: '#0f172a', isDefault: true },
+      { id: 'B2', symbol: '═', title: 'Legame doppio', order: 2, dashed: false, arrow: false, color: '#0f172a', isDefault: true },
+      { id: 'B3', symbol: '≡', title: 'Legame triplo', order: 3, dashed: false, arrow: false, color: '#0f172a', isDefault: true }
+    ];
+
+    const DEFAULT_TOKENS = ['+', '➔', '2', '3', '4'];
+
+    const COLOR_SWATCHES = [
+      '#f8fafc', '#dc2626', '#f97316', '#eab308', '#84cc16',
+      '#15803d', '#0ea5e9', '#2563eb', '#7e22ce', '#ec4899', '#64748b', '#1e293b'
+    ];
+
+    const QUICK_TOKEN_CHIPS = ['1', '5', '6', '7', '8', '9', '0', '−', '=', '⇄', 'Δ', 'hν'];
+
+    let brickTypes = DEFAULT_BRICK_TYPES.map(b => ({ ...b }));
+    let bondTypes = DEFAULT_BOND_TYPES.map(b => ({ ...b }));
+    let tokens = [...DEFAULT_TOKENS];
+
+    let BRICK_MAP = {};
+    let BOND_MAP = {};
+
+    function rebuildMaps() {
+      BRICK_MAP = Object.fromEntries(brickTypes.map(b => [b.id, b]));
+      BOND_MAP = Object.fromEntries(bondTypes.map(b => [b.id, b]));
+    }
+    rebuildMaps();
+
+    function adjustHex(hex, amount) {
+      let clean = (hex || '#64748b').replace('#', '');
+      if (clean.length === 3) {
+        clean = clean.split('').map(c => c + c).join('');
+      }
+      const num = parseInt(clean, 16);
+      if (isNaN(num)) return '#64748b';
+      const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amount));
+      const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amount));
+      const b = Math.max(0, Math.min(255, (num & 255) + amount));
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function deriveBrickPalette(hex) {
+      return {
+        top: hex,
+        front: adjustHex(hex, -22),
+        side: adjustHex(hex, -44),
+        border: adjustHex(hex, -68),
+        stud: adjustHex(hex, 28)
+      };
+    }
+
+    function getBrickColors(item) {
+      const def = BRICK_MAP[item.type] || brickTypes[0];
+      return item && item.color ? deriveBrickPalette(item.color) : def;
+    }
+
+    /* =========================================================================
+       STATO APPLICAZIONE & PERSISTENZA MULTITASKING IPADOS
+       ========================================================================= */
+    const STORAGE_KEY = 'chimica_lego_state_v3';
+    let items = []; // { id, kind: 'brick'|'token', type, label, x, y, rot, level }
+    let bonds = []; // { id, fromId, toId, order: 1|2|3, typeId }
+    let nextId = 1;
+    let selectedId = null;
+    let selectedBondId = null;
+    let selected3DBrickId = null;
+    let last3DPolys = [];
+    let activeBondTypeId = null; // null = normale, altrimenti id in BOND_MAP
+    let pendingBondFromId = null;
+    let dragPreviewLine = null;
+    let is3DMode = false;
+    let spawnCascade = 0;
+
+    // Stato Zoom & Pan 2D
+    let zoom2D = 1;
+    let panX2D = 0;
+    let panY2D = 0;
+    const MIN_ZOOM_2D = 0.5;
+    const MAX_ZOOM_2D = 2.2;
+
+    const cam3D = {
+      yaw: 0.62,
+      pitch: 0.68,
+      zoom: 44
+    };
+
+    const boardEl = document.getElementById('board');
+    const boardWorldEl = document.getElementById('board-world');
+    const itemsLayer = document.getElementById('items-layer');
+    const bondsLayer = document.getElementById('bonds-layer');
+    const snapGuideEl = document.getElementById('snap-guide');
+    const contextMenu = document.getElementById('context-menu');
+    const clearBtn = document.getElementById('btn-clear');
+    const view3DEl = document.getElementById('view-3d');
+    const canvas3DEl = document.getElementById('canvas-3d');
+    const btn3D = document.getElementById('btn-3d');
+    const btn3DText = document.getElementById('btn-3d-text');
+
+    function getBondSpec(bond) {
+      if (bond.typeId && BOND_MAP[bond.typeId]) return BOND_MAP[bond.typeId];
+      const fallbackId = bond.order === 2 ? 'B2' : bond.order === 3 ? 'B3' : 'B1';
+      return BOND_MAP[fallbackId] || DEFAULT_BOND_TYPES[0];
+    }
+
+    function apply2DTransform() {
+      boardWorldEl.style.transform = `translate(${panX2D}px, ${panY2D}px) scale(${zoom2D})`;
+      const step = CELL * zoom2D;
+      const dotX = panX2D + step / 2;
+      const dotY = panY2D + step / 2;
+      boardEl.style.backgroundSize = `${step}px ${step}px`;
+      boardEl.style.backgroundPosition = `${dotX}px ${dotY}px, ${panX2D}px ${panY2D}px, ${panX2D}px ${panY2D}px`;
+      if (!is3DMode) {
+        if (selectedId !== null) {
+          const sel = items.find(i => i.id === selectedId);
+          if (sel) showContextMenuFor(sel);
+        } else if (selectedBondId !== null) {
+          const bnd = bonds.find(b => b.id === selectedBondId);
+          if (bnd) showContextMenuForBond(bnd);
+        }
+      }
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = boardEl.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - panX2D) / zoom2D,
+        y: (clientY - rect.top - panY2D) / zoom2D
+      };
+    }
+
+    function worldToBoard(wx, wy) {
+      return {
+        x: wx * zoom2D + panX2D,
+        y: wy * zoom2D + panY2D
+      };
+    }
+
+    function zoom2DAtPoint(newZoom, boardLocalX, boardLocalY) {
+      const clamped = Math.max(MIN_ZOOM_2D, Math.min(MAX_ZOOM_2D, newZoom));
+      const worldX = (boardLocalX - panX2D) / zoom2D;
+      const worldY = (boardLocalY - panY2D) / zoom2D;
+      zoom2D = clamped;
+      panX2D = boardLocalX - worldX * zoom2D;
+      panY2D = boardLocalY - worldY * zoom2D;
+      apply2DTransform();
+    }
+
+    function resetView2D() {
+      zoom2D = 1;
+      panX2D = 0;
+      panY2D = 0;
+      apply2DTransform();
+      saveState();
+    }
+
+    function saveState() {
+      const payload = JSON.stringify({
+        items,
+        bonds,
+        nextId,
+        spawnCascade,
+        is3DMode,
+        zoom2D,
+        panX2D,
+        panY2D,
+        cam3D,
+        customConfig: {
+          brickTypes,
+          bondTypes,
+          tokens
+        }
+      });
+      try { localStorage.setItem(STORAGE_KEY, payload); } catch (e) {}
+      try { sessionStorage.setItem(STORAGE_KEY, payload); } catch (e) {}
+      try { window.name = STORAGE_KEY + ':' + payload; } catch (e) {}
+    }
+
+    function loadState() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (!raw) {
+        try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (e) {}
+      }
+      if (!raw) {
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(STORAGE_KEY + ':')) {
+            raw = window.name.slice((STORAGE_KEY + ':').length);
+          }
+        } catch (e) {}
+      }
+      if (!raw) return false;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items)) return false;
+
+        if (parsed.customConfig && typeof parsed.customConfig === 'object') {
+          if (Array.isArray(parsed.customConfig.brickTypes) && parsed.customConfig.brickTypes.length > 0) {
+            brickTypes = parsed.customConfig.brickTypes;
+          }
+          if (Array.isArray(parsed.customConfig.bondTypes) && parsed.customConfig.bondTypes.length > 0) {
+            bondTypes = parsed.customConfig.bondTypes;
+          }
+          if (Array.isArray(parsed.customConfig.tokens) && parsed.customConfig.tokens.length > 0) {
+            tokens = parsed.customConfig.tokens;
+          }
+          rebuildMaps();
+          initPalette();
+        }
+
+        items = parsed.items.filter(it =>
+          it && typeof it.id === 'number' &&
+          ((it.kind === 'brick' && BRICK_MAP[it.type]) ||
+           ((it.kind === 'token' || it.kind === 'text_label') && typeof it.label === 'string') ||
+           (it.kind === 'bond_piece' && BOND_MAP[it.bondTypeId]))
+        );
+        const validIds = new Set(items.map(i => i.id));
+        bonds = Array.isArray(parsed.bonds)
+          ? parsed.bonds.filter(b => b && validIds.has(b.fromId) && validIds.has(b.toId) && ([1, 2, 3].includes(b.order) || (b.typeId && BOND_MAP[b.typeId])))
+          : [];
+
+        const maxExistingId = items.reduce((m, i) => Math.max(m, i.id), 0);
+        const maxBondId = bonds.reduce((m, b) => Math.max(m, b.id || 0), 0);
+        nextId = Math.max(parsed.nextId || 1, maxExistingId + 1, maxBondId + 1);
+        spawnCascade = typeof parsed.spawnCascade === 'number' ? parsed.spawnCascade : 0;
+
+        if (typeof parsed.zoom2D === 'number') zoom2D = Math.max(MIN_ZOOM_2D, Math.min(MAX_ZOOM_2D, parsed.zoom2D));
+        if (typeof parsed.panX2D === 'number') panX2D = parsed.panX2D;
+        if (typeof parsed.panY2D === 'number') panY2D = parsed.panY2D;
+        apply2DTransform();
+
+        if (parsed.cam3D && typeof parsed.cam3D === 'object') {
+          if (typeof parsed.cam3D.yaw === 'number') cam3D.yaw = parsed.cam3D.yaw;
+          if (typeof parsed.cam3D.pitch === 'number') cam3D.pitch = parsed.cam3D.pitch;
+          if (typeof parsed.cam3D.zoom === 'number') cam3D.zoom = parsed.cam3D.zoom;
+        }
+
+        recomputeStackLevels();
+        render();
+
+        if (parsed.is3DMode) {
+          toggle3D(true, true);
+        } else {
+          toggle3D(false, true);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function snap(v) {
+      return Math.round(v / CELL) * CELL;
+    }
+
+    // Snap a mezza cella (step 0.5) dedicato ai gettoni
+    function snapToken(v) {
+      const half = CELL / 2;
+      return Math.round(v / half) * half;
+    }
+
+    function snapForItem(item, v) {
+      return (item.kind === 'token' || item.kind === 'bond_piece' || item.kind === 'text_label') ? snapToken(v) : snap(v);
+    }
+
+    function showSnapGuide(item) {
+      if (!item || item.kind !== 'token') {
+        snapGuideEl.style.display = 'none';
+        return;
+      }
+      const d = getDims(item);
+      snapGuideEl.style.display = 'block';
+      snapGuideEl.style.left = `${item.x}px`;
+      snapGuideEl.style.top = `${item.y}px`;
+      snapGuideEl.style.width = `${d.w}px`;
+      snapGuideEl.style.height = `${d.h}px`;
+    }
+
+    function hideSnapGuide() {
+      snapGuideEl.style.display = 'none';
+    }
+
+    function getDims(item) {
+      if (item.kind === 'text_label') {
+        const txt = item.label || '';
+        const baseCols = Math.max(2, Math.ceil((txt.length * 10 + 18) / CELL));
+        const rot = ((item.rot || 0) % 360 + 360) % 360;
+        const swapped = rot === 90 || rot === 270;
+        const cols = swapped ? 1 : baseCols;
+        const rows = swapped ? baseCols : 1;
+        return { cols, rows, w: cols * CELL, h: rows * CELL };
+      }
+      if (item.kind === 'token' || item.kind === 'bond_piece') {
+        const len = (item.kind === 'bond_piece' || item.label === '➔' || item.label === '⇄') ? (item.len || 1) : 1;
+        const rot = ((item.rot || 0) % 360 + 360) % 360;
+        const swapped = rot === 90 || rot === 270;
+        const cols = swapped ? 1 : len;
+        const rows = swapped ? len : 1;
+        return { cols, rows, w: cols * CELL, h: rows * CELL };
+      }
+      const def = BRICK_MAP[item.type] || brickTypes[0];
+      const rot = ((item.rot || 0) % 360 + 360) % 360;
+      const swapped = rot === 90 || rot === 270;
+      const cols = swapped ? def.rows : def.cols;
+      const rows = swapped ? def.cols : def.rows;
+      return { cols, rows, w: cols * CELL, h: rows * CELL };
+    }
+
+    function recomputeStackLevels() {
+      const subCellMaxLevel = new Map();
+      items.forEach(item => {
+        const d = getDims(item);
+        const sx0 = Math.round(item.x / (CELL / 2));
+        const sy0 = Math.round(item.y / (CELL / 2));
+        const scols = d.cols * 2;
+        const srows = d.rows * 2;
+        let maxBelow = -1;
+        for (let c = 0; c < scols; c++) {
+          for (let r = 0; r < srows; r++) {
+            const key = `${sx0 + c},${sy0 + r}`;
+            if (subCellMaxLevel.has(key)) {
+              maxBelow = Math.max(maxBelow, subCellMaxLevel.get(key));
+            }
+          }
+        }
+        item.level = maxBelow + 1;
+        for (let c = 0; c < scols; c++) {
+          for (let r = 0; r < srows; r++) {
+            subCellMaxLevel.set(`${sx0 + c},${sy0 + r}`, item.level);
+          }
+        }
+      });
+    }
+
+    function bringToTopAndRestack(id) {
+      const idx = items.findIndex(i => i.id === id);
+      if (idx !== -1) {
+        const [moved] = items.splice(idx, 1);
+        items.push(moved);
+      }
+      recomputeStackLevels();
+    }
+
+    function hasOverlapWithOthers(target) {
+      const dt = getDims(target);
+      const eps = 0.5;
+      return items.some(other => {
+        if (other.id === target.id) return false;
+        const do_ = getDims(other);
+        return (
+          target.x < other.x + do_.w - eps &&
+          target.x + dt.w - eps > other.x &&
+          target.y < other.y + do_.h - eps &&
+          target.y + dt.h - eps > other.y
+        );
+      });
+    }
+
+    const stackConfirmModal = document.getElementById('stack-confirm-modal');
+    const stackYesBtn = document.getElementById('stack-yes-btn');
+    const stackNoBtn = document.getElementById('stack-no-btn');
+    let pendingOverlapCallbacks = null;
+
+    function askOverlapConfirm(onYes, onNo) {
+      pendingOverlapCallbacks = { onYes, onNo };
+      stackConfirmModal.classList.add('visible');
+    }
+
+    function resolveOverlapConfirm(accepted) {
+      stackConfirmModal.classList.remove('visible');
+      const cbs = pendingOverlapCallbacks;
+      pendingOverlapCallbacks = null;
+      if (!cbs) return;
+      if (accepted && cbs.onYes) cbs.onYes();
+      else if (!accepted && cbs.onNo) cbs.onNo();
+    }
+
+    stackYesBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resolveOverlapConfirm(true);
+    });
+    stackNoBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resolveOverlapConfirm(false);
+    });
+
+    /* =========================================================================
+       COSTRUZIONE PALETTE SUPERIORE
+       ========================================================================= */
+    function buildMiniBrickEl(b) {
+      const maxDim = Math.max(b.cols, b.rows);
+      const scale = maxDim >= 4 ? 10 : maxDim === 3 ? 12 : b.rows >= 2 ? 12 : 14;
+      const mini = document.createElement('div');
+      mini.style.width = `${b.cols * scale}px`;
+      mini.style.height = `${b.rows * scale}px`;
+      mini.style.backgroundColor = b.top;
+      mini.style.border = `1.5px solid ${b.border}`;
+      mini.style.borderRadius = '3px';
+      mini.style.display = 'grid';
+      mini.style.gridTemplateColumns = `repeat(${b.cols}, 1fr)`;
+      mini.style.gridTemplateRows = `repeat(${b.rows}, 1fr)`;
+      mini.style.pointerEvents = 'none';
+
+      for (let i = 0; i < b.cols * b.rows; i++) {
+        const cell = document.createElement('div');
+        cell.style.display = 'flex';
+        cell.style.alignItems = 'center';
+        cell.style.justifyContent = 'center';
+        const dot = document.createElement('span');
+        dot.style.width = `${Math.max(4, Math.floor(scale * 0.48))}px`;
+        dot.style.height = `${Math.max(4, Math.floor(scale * 0.48))}px`;
+        dot.style.borderRadius = '50%';
+        dot.style.backgroundColor = b.stud;
+        dot.style.boxShadow = '0 1px 1px rgba(0,0,0,0.35)';
+        cell.appendChild(dot);
+        mini.appendChild(cell);
+      }
+      return mini;
+    }
+
+    function initPalette() {
+      const brickBox = document.getElementById('palette-bricks');
+      brickBox.innerHTML = '';
+      brickTypes.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'palette-brick-btn';
+        btn.appendChild(buildMiniBrickEl(b));
+        bindPaletteDragOrTap(btn, () => ({
+          kind: 'brick',
+          type: b.id,
+          rot: 0
+        }));
+        brickBox.appendChild(btn);
+      });
+
+      const bondBox = document.getElementById('palette-bonds');
+      bondBox.innerHTML = '';
+      bondTypes.forEach(bt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tool-btn';
+        if (activeBondTypeId === bt.id) btn.classList.add('active');
+        btn.dataset.bondId = bt.id;
+        btn.title = bt.title || bt.symbol;
+        btn.textContent = bt.symbol;
+        if (bt.color && bt.color !== '#0f172a' && activeBondTypeId !== bt.id) {
+          btn.style.color = bt.color;
+        }
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (is3DMode) toggle3D(false);
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let spawnedBondItem = null;
+          let moved = false;
+
+          const onMove = (ev) => {
+            const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+            if (!spawnedBondItem && dist > 8) {
+              moved = true;
+              if (activeBondTypeId !== null) setBondMode(null);
+              const wPt = screenToWorld(ev.clientX, ev.clientY);
+              const tempItem = { id: nextId++, kind: 'bond_piece', bondTypeId: bt.id, rot: 0, len: 1, x: 0, y: 0, level: 0 };
+              const d = getDims(tempItem);
+              tempItem.x = snapToken(wPt.x - d.w / 2);
+              tempItem.y = snapToken(wPt.y - d.h / 2);
+              items.push(tempItem);
+              spawnedBondItem = tempItem;
+              selectedId = tempItem.id;
+              recomputeStackLevels();
+              saveState();
+              render();
+            } else if (spawnedBondItem) {
+              const wPt = screenToWorld(ev.clientX, ev.clientY);
+              const d = getDims(spawnedBondItem);
+              spawnedBondItem.x = snapToken(wPt.x - d.w / 2);
+              spawnedBondItem.y = snapToken(wPt.y - d.h / 2);
+              bringToTopAndRestack(spawnedBondItem.id);
+              updateTrashHighlight(ev.clientX, ev.clientY);
+              render();
+            }
+          };
+
+          const onUp = (ev) => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            clearBtn.classList.remove('trash-hover');
+
+            if (!moved) {
+              setBondMode(bt.id);
+            } else if (spawnedBondItem) {
+              if (isOverClear(ev.clientX, ev.clientY)) {
+                deleteItem(spawnedBondItem.id);
+              } else {
+                saveState();
+                showContextMenuFor(spawnedBondItem);
+              }
+            }
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+        bondBox.appendChild(btn);
+      });
+
+      const tokenBox = document.getElementById('palette-tokens');
+      tokenBox.innerHTML = '';
+      tokens.forEach(sym => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'token-btn';
+        btn.textContent = sym;
+        if (sym.length >= 3) btn.style.fontSize = '12px';
+        else if (sym.length === 2) btn.style.fontSize = '14px';
+        bindPaletteDragOrTap(btn, () => ({
+          kind: 'token',
+          label: sym,
+          rot: 0
+        }));
+        tokenBox.appendChild(btn);
+      });
+    }
+
+    function bindPaletteDragOrTap(btn, factory) {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (is3DMode) toggle3D(false);
+        if (activeBondTypeId !== null) setBondMode(null);
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let spawnedItem = null;
+        let moved = false;
+
+        const onMove = (ev) => {
+          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+          if (!spawnedItem && dist > 6) {
+            moved = true;
+            const wPt = screenToWorld(ev.clientX, ev.clientY);
+            const base = factory();
+            const tempItem = { id: nextId++, ...base, x: 0, y: 0, level: 0 };
+            const d = getDims(tempItem);
+            tempItem.x = snapForItem(tempItem, wPt.x - d.w / 2);
+            tempItem.y = snapForItem(tempItem, wPt.y - d.h / 2);
+            items.push(tempItem);
+            spawnedItem = tempItem;
+            selectedId = tempItem.id;
+            recomputeStackLevels();
+            showSnapGuide(tempItem);
+            saveState();
+            render();
+          } else if (spawnedItem) {
+            const wPt = screenToWorld(ev.clientX, ev.clientY);
+            const d = getDims(spawnedItem);
+            spawnedItem.x = snapForItem(spawnedItem, wPt.x - d.w / 2);
+            spawnedItem.y = snapForItem(spawnedItem, wPt.y - d.h / 2);
+            bringToTopAndRestack(spawnedItem.id);
+            showSnapGuide(spawnedItem);
+            updateTrashHighlight(ev.clientX, ev.clientY);
+            render();
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          clearBtn.classList.remove('trash-hover');
+          hideSnapGuide();
+
+          if (!moved) {
+            const boardRect = boardEl.getBoundingClientRect();
+            const centerWorld = screenToWorld(boardRect.left + boardRect.width / 2, boardRect.top + boardRect.height / 2);
+            const base = factory();
+            const tempItem = { id: nextId++, ...base, x: 0, y: 0, level: 0 };
+            const d = getDims(tempItem);
+            const offset = (spawnCascade % 5) * CELL;
+            spawnCascade++;
+            tempItem.x = snapForItem(tempItem, centerWorld.x - d.w / 2 + offset);
+            tempItem.y = snapForItem(tempItem, centerWorld.y - d.h / 2 + offset);
+            items.push(tempItem);
+            selectedId = tempItem.id;
+            recomputeStackLevels();
+            saveState();
+            render();
+            showContextMenuFor(tempItem);
+          } else if (spawnedItem) {
+            if (isOverClear(ev.clientX, ev.clientY)) {
+              deleteItem(spawnedItem.id);
+            } else if (hasOverlapWithOthers(spawnedItem)) {
+              const targetItem = spawnedItem;
+              askOverlapConfirm(
+                () => {
+                  saveState();
+                  showContextMenuFor(targetItem);
+                },
+                () => {
+                  deleteItem(targetItem.id);
+                }
+              );
+            } else {
+              saveState();
+              showContextMenuFor(spawnedItem);
+            }
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    /* =========================================================================
+       GESTIONE LEGAMI E PULSANTI BARRA
+       ========================================================================= */
+    function setBondMode(bondTypeId) {
+      activeBondTypeId = (bondTypeId && activeBondTypeId === bondTypeId) ? null : bondTypeId;
+      pendingBondFromId = null;
+      dragPreviewLine = null;
+      selectedId = null;
+      selectedBondId = null;
+      hideContextMenu();
+      document.querySelectorAll('#palette-bonds .tool-btn').forEach(btn => {
+        const isActive = btn.dataset.bondId === activeBondTypeId;
+        btn.classList.toggle('active', isActive);
+        const spec = BOND_MAP[btn.dataset.bondId];
+        if (isActive) {
+          btn.style.color = '#ffffff';
+        } else if (spec && spec.color && spec.color !== '#0f172a') {
+          btn.style.color = spec.color;
+        } else {
+          btn.style.color = '';
+        }
+      });
+      render();
+    }
+
+    function addOrUpdateBond(fromId, toId, bondTypeId) {
+      if (fromId === toId) return;
+      const spec = BOND_MAP[bondTypeId] || DEFAULT_BOND_TYPES[0];
+      const existing = bonds.find(
+        b => (b.fromId === fromId && b.toId === toId) || (b.fromId === toId && b.toId === fromId)
+      );
+      if (existing) {
+        existing.fromId = fromId;
+        existing.toId = toId;
+        existing.order = spec.order;
+        existing.typeId = spec.id;
+      } else {
+        bonds.push({ id: nextId++, fromId, toId, order: spec.order, typeId: spec.id });
+      }
+      saveState();
+    }
+
+    function isOverClear(cx, cy) {
+      const r = clearBtn.getBoundingClientRect();
+      return cx >= r.left - 8 && cx <= r.right + 8 && cy >= r.top - 8 && cy <= r.bottom + 8;
+    }
+
+    function updateTrashHighlight(cx, cy) {
+      clearBtn.classList.toggle('trash-hover', isOverClear(cx, cy));
+    }
+
+    function deleteItem(id) {
+      items = items.filter(i => i.id !== id);
+      bonds = bonds.filter(b => b.fromId !== id && b.toId !== id);
+      if (selectedId === id) selectedId = null;
+      if (pendingBondFromId === id) pendingBondFromId = null;
+      hideContextMenu();
+      recomputeStackLevels();
+      saveState();
+      render();
+    }
+
+    function rotateSelected() {
+      if (selectedId === null) return;
+      const item = items.find(i => i.id === selectedId);
+      if (!item) return;
+
+      const oldDims = getDims(item);
+      const oldCenterX = item.x + oldDims.w / 2;
+      const oldCenterY = item.y + oldDims.h / 2;
+
+      item.rot = ((item.rot || 0) + 90) % 360;
+
+      const newDims = getDims(item);
+      item.x = snapForItem(item, oldCenterX - newDims.w / 2);
+      item.y = snapForItem(item, oldCenterY - newDims.h / 2);
+
+      recomputeStackLevels();
+      saveState();
+      render();
+      if (is3DMode) draw3DScene();
+      showContextMenuFor(item);
+    }
+
+    let clearConfirmTimer = null;
+    const clearBtnLabel = clearBtn.querySelector('span');
+
+    function resetClearConfirm() {
+      if (clearConfirmTimer) {
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = null;
+      }
+      clearBtn.dataset.confirm = '0';
+      if (clearBtnLabel) clearBtnLabel.textContent = 'Svuota';
+    }
+
+    function clearAll() {
+      items = [];
+      bonds = [];
+      selectedId = null;
+      selectedBondId = null;
+      pendingBondFromId = null;
+      dragPreviewLine = null;
+      spawnCascade = 0;
+      setBondMode(null);
+      hideContextMenu();
+      hideSnapGuide();
+      resetClearConfirm();
+      saveState();
+      render();
+      if (is3DMode) draw3DScene();
+    }
+
+    clearBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (items.length === 0) return;
+      if (clearBtn.dataset.confirm === '1') {
+        clearAll();
+      } else {
+        clearBtn.dataset.confirm = '1';
+        if (clearBtnLabel) clearBtnLabel.textContent = 'Sicuro?';
+        clearConfirmTimer = setTimeout(resetClearConfirm, 3000);
+      }
+    });
+
+    /* =========================================================================
+       MINI-MENU CONTESTUALE IPAD ("−", "+", "RUOTA", "CANCELLA")
+       ========================================================================= */
+    const ctxShrinkBtn = document.getElementById('ctx-shrink');
+    const ctxGrowBtn = document.getElementById('ctx-grow');
+    const ctxRotateBtn = document.getElementById('ctx-rotate');
+    const ctxDeleteBtn = document.getElementById('ctx-delete');
+
+    function isArrowToken(item) {
+      return item && item.kind === 'token' && (item.label === '➔' || item.label === '⇄');
+    }
+
+    function isResizableItem(item) {
+      return isArrowToken(item) || (item && item.kind === 'bond_piece');
+    }
+
+    function positionContextMenu(screenLeft, screenTop, screenW, screenH) {
+      const boardRect = boardEl.getBoundingClientRect();
+      contextMenu.classList.add('visible');
+      const menuRect = contextMenu.getBoundingClientRect();
+      const menuW = menuRect.width || 220;
+      const menuH = menuRect.height || 58;
+
+      let left = screenLeft + screenW / 2 - menuW / 2;
+      let top = screenTop - menuH - 10;
+      if (top < 8) top = screenTop + screenH + 10;
+      left = Math.max(8, Math.min(boardRect.width - menuW - 8, left));
+      top = Math.max(8, Math.min(boardRect.height - menuH - 8, top));
+
+      contextMenu.style.left = `${left}px`;
+      contextMenu.style.top = `${top}px`;
+    }
+
+    function showContextMenuFor(item) {
+      if (!item || activeBondTypeId !== null || is3DMode) {
+        hideContextMenu();
+        return;
+      }
+      const isResizable = isResizableItem(item);
+      const canRotate = item.kind === 'brick' || isResizable || item.kind === 'text_label';
+      ctxShrinkBtn.style.display = isResizable ? 'flex' : 'none';
+      ctxGrowBtn.style.display = isResizable ? 'flex' : 'none';
+      ctxRotateBtn.style.display = canRotate ? 'flex' : 'none';
+
+      const d = getDims(item);
+      const topLeft = worldToBoard(item.x, item.y);
+      const botRight = worldToBoard(item.x + d.w, item.y + d.h);
+      positionContextMenu(topLeft.x, topLeft.y, botRight.x - topLeft.x, botRight.y - topLeft.y);
+    }
+
+    function showContextMenuForBond(bond) {
+      if (!bond || activeBondTypeId !== null || is3DMode) {
+        hideContextMenu();
+        return;
+      }
+      const pts = getBondEndpoints(bond);
+      if (!pts) {
+        hideContextMenu();
+        return;
+      }
+      ctxShrinkBtn.style.display = 'flex';
+      ctxGrowBtn.style.display = 'flex';
+      ctxRotateBtn.style.display = 'none';
+
+      const midX = (pts.p1.x + pts.p2.x) / 2;
+      const midY = (pts.p1.y + pts.p2.y) / 2;
+      const scr = worldToBoard(midX, midY);
+      positionContextMenu(scr.x - 16, scr.y - 16, 32, 32);
+    }
+
+    function hideContextMenu() {
+      contextMenu.classList.remove('visible');
+    }
+
+    let lastActionStamp = 0;
+
+    function adjustSelectedSize(delta) {
+      if (selectedId !== null) {
+        const item = items.find(i => i.id === selectedId);
+        if (!isResizableItem(item)) return;
+        const oldDims = getDims(item);
+        const oldCx = item.x + oldDims.w / 2;
+        const oldCy = item.y + oldDims.h / 2;
+        const curLen = item.len || 1;
+        item.len = Math.max(1, Math.min(4, Math.round((curLen + delta * 0.5) * 2) / 2));
+        const newDims = getDims(item);
+        item.x = snapForItem(item, oldCx - newDims.w / 2);
+        item.y = snapForItem(item, oldCy - newDims.h / 2);
+        recomputeStackLevels();
+        saveState();
+        render();
+        if (is3DMode) draw3DScene();
+        showContextMenuFor(item);
+      } else if (selectedBondId !== null) {
+        const bond = bonds.find(b => b.id === selectedBondId);
+        if (!bond) return;
+        const curScale = typeof bond.scale === 'number' ? bond.scale : 1;
+        bond.scale = Math.max(0.4, Math.min(1.8, Math.round((curScale + delta * 0.15) * 100) / 100));
+        saveState();
+        render();
+        if (is3DMode) draw3DScene();
+        showContextMenuForBond(bond);
+      }
+    }
+
+    function runShrinkAction(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastActionStamp < 160) return;
+      lastActionStamp = now;
+      adjustSelectedSize(-1);
+    }
+
+    function runGrowAction(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastActionStamp < 160) return;
+      lastActionStamp = now;
+      adjustSelectedSize(1);
+    }
+
+    function runRotateAction(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastActionStamp < 200) return;
+      lastActionStamp = now;
+      rotateSelected();
+    }
+
+    function runDeleteAction(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastActionStamp < 200) return;
+      lastActionStamp = now;
+      if (selectedId !== null) {
+        deleteItem(selectedId);
+      } else if (selectedBondId !== null) {
+        bonds = bonds.filter(b => b.id !== selectedBondId);
+        selectedBondId = null;
+        hideContextMenu();
+        saveState();
+        render();
+        if (is3DMode) draw3DScene();
+      }
+    }
+
+    contextMenu.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+    contextMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    ctxShrinkBtn.addEventListener('pointerdown', runShrinkAction);
+    ctxShrinkBtn.addEventListener('click', runShrinkAction);
+
+    ctxGrowBtn.addEventListener('pointerdown', runGrowAction);
+    ctxGrowBtn.addEventListener('click', runGrowAction);
+
+    ctxRotateBtn.addEventListener('pointerdown', runRotateAction);
+    ctxRotateBtn.addEventListener('click', runRotateAction);
+
+    ctxDeleteBtn.addEventListener('pointerdown', runDeleteAction);
+    ctxDeleteBtn.addEventListener('click', runDeleteAction);
+
+    /* =========================================================================
+       GEOMETRIA LINEE DI LEGAME DAL BORDO AL BORDO
+       ========================================================================= */
+    function getEdgeIntersection(rect, targetCenter) {
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2;
+      const dx = targetCenter.x - cx;
+      const dy = targetCenter.y - cy;
+      if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) return { x: cx, y: cy };
+      const hw = rect.w / 2;
+      const hh = rect.h / 2;
+      const tx = dx !== 0 ? hw / Math.abs(dx) : Infinity;
+      const ty = dy !== 0 ? hh / Math.abs(dy) : Infinity;
+      const t = Math.min(tx, ty);
+      return { x: cx + dx * t, y: cy + dy * t };
+    }
+
+    function scaleSegmentAroundMid(p1, p2, scale) {
+      if (scale === 1 || typeof scale !== 'number') return { p1, p2 };
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      return {
+        p1: { x: mx + (p1.x - mx) * scale, y: my + (p1.y - my) * scale },
+        p2: { x: mx + (p2.x - mx) * scale, y: my + (p2.y - my) * scale }
+      };
+    }
+
+    function getBondEndpoints(bond) {
+      const a = items.find(i => i.id === bond.fromId);
+      const b = items.find(i => i.id === bond.toId);
+      if (!a || !b) return null;
+      const da = getDims(a);
+      const db = getDims(b);
+      const ca = { x: a.x + da.w / 2, y: a.y + da.h / 2 };
+      const cb = { x: b.x + db.w / 2, y: b.y + db.h / 2 };
+      let p1 = getEdgeIntersection({ x: a.x, y: a.y, w: da.w, h: da.h }, cb);
+      let p2 = getEdgeIntersection({ x: b.x, y: b.y, w: db.w, h: db.h }, ca);
+      if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 4) {
+        const dx = cb.x - ca.x;
+        const dy = cb.y - ca.y;
+        const clen = Math.hypot(dx, dy);
+        if (clen > 1) {
+          const ux = dx / clen;
+          const uy = dy / clen;
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          p1 = { x: mx - ux * 8, y: my - uy * 8 };
+          p2 = { x: mx + ux * 8, y: my + uy * 8 };
+        }
+      }
+      return scaleSegmentAroundMid(p1, p2, typeof bond.scale === 'number' ? bond.scale : 1);
+    }
+
+    function appendParallelLines(svgGroup, x1, y1, x2, y2, spec, preview, isSelected) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+      const order = spec.order || 1;
+      const offsets = order === 1 ? [0] : order === 2 ? [-4, 4] : [-6.5, 0, 6.5];
+      const strokeColor = preview ? '#4f46e5' : isSelected ? '#f59e0b' : (spec.color || '#0f172a');
+
+      const endX = spec.arrow ? x2 - ux * 5 : x2;
+      const endY = spec.arrow ? y2 - uy * 5 : y2;
+
+      offsets.forEach(off => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1 + nx * off);
+        line.setAttribute('y1', y1 + ny * off);
+        line.setAttribute('x2', endX + nx * off);
+        line.setAttribute('y2', endY + ny * off);
+        line.setAttribute('stroke', strokeColor);
+        line.setAttribute('stroke-width', order === 1 ? '4' : '3');
+        line.setAttribute('stroke-linecap', 'round');
+        if (preview || spec.dashed) line.setAttribute('stroke-dasharray', '6 5');
+        svgGroup.appendChild(line);
+      });
+
+      if (spec.arrow) {
+        const headLen = 11;
+        const headW = 6;
+        const tipX = x2;
+        const tipY = y2;
+        const baseX = x2 - ux * headLen;
+        const baseY = y2 - uy * headLen;
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute(
+          'points',
+          `${tipX},${tipY} ${baseX + nx * headW},${baseY + ny * headW} ${baseX - nx * headW},${baseY - ny * headW}`
+        );
+        poly.setAttribute('fill', strokeColor);
+        svgGroup.appendChild(poly);
+      }
+    }
+
+    function createArrowTokenSvg(w, h, rotDeg, isDoubleArrow) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.style.pointerEvents = 'none';
+      svg.style.display = 'block';
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const len = Math.max(w, h);
+      const pad = 5;
+      const half = Math.max(6, len / 2 - pad);
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${cx},${cy}) rotate(${rotDeg || 0})`);
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', isDoubleArrow ? -half + 4 : -half);
+      line.setAttribute('y1', isDoubleArrow ? -2.5 : 0);
+      line.setAttribute('x2', half - 5);
+      line.setAttribute('y2', isDoubleArrow ? -2.5 : 0);
+      line.setAttribute('stroke', '#0f172a');
+      line.setAttribute('stroke-width', isDoubleArrow ? '2.4' : '3.2');
+      line.setAttribute('stroke-linecap', 'round');
+      g.appendChild(line);
+
+      const headR = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      if (isDoubleArrow) {
+        headR.setAttribute('points', `${half},-2.5 ${half - 6},-6.5 ${half - 6},-0.5`);
+      } else {
+        headR.setAttribute('points', `${half},0 ${half - 7},-5 ${half - 7},5`);
+      }
+      headR.setAttribute('fill', '#0f172a');
+      g.appendChild(headR);
+
+      if (isDoubleArrow) {
+        const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line2.setAttribute('x1', -half + 5);
+        line2.setAttribute('y1', 2.5);
+        line2.setAttribute('x2', half - 4);
+        line2.setAttribute('y2', 2.5);
+        line2.setAttribute('stroke', '#0f172a');
+        line2.setAttribute('stroke-width', '2.4');
+        line2.setAttribute('stroke-linecap', 'round');
+        g.appendChild(line2);
+
+        const headL = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        headL.setAttribute('points', `${-half},2.5 ${-half + 6},6.5 ${-half + 6},0.5`);
+        headL.setAttribute('fill', '#0f172a');
+        g.appendChild(headL);
+      }
+
+      svg.appendChild(g);
+      return svg;
+    }
+
+    /* =========================================================================
+       RENDERING LAVAGNA 2D
+       ========================================================================= */
+    function render() {
+      itemsLayer.innerHTML = '';
+      bondsLayer.innerHTML = '';
+
+      bonds.forEach(bond => {
+        const pts = getBondEndpoints(bond);
+        if (!pts) return;
+        const { p1, p2 } = pts;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.pointerEvents = 'auto';
+        g.style.cursor = 'pointer';
+
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        hit.setAttribute('x1', p1.x);
+        hit.setAttribute('y1', p1.y);
+        hit.setAttribute('x2', p2.x);
+        hit.setAttribute('y2', p2.y);
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '24');
+        hit.setAttribute('stroke-linecap', 'round');
+        g.appendChild(hit);
+
+        appendParallelLines(g, p1.x, p1.y, p2.x, p2.y, getBondSpec(bond), false, selectedBondId === bond.id);
+
+        g.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBondTypeId !== null) return;
+          selectedId = null;
+          selectedBondId = bond.id;
+          render();
+          showContextMenuForBond(bond);
+        });
+
+        bondsLayer.appendChild(g);
+      });
+
+      if (dragPreviewLine) {
+        const pg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        appendParallelLines(
+          pg,
+          dragPreviewLine.x1,
+          dragPreviewLine.y1,
+          dragPreviewLine.x2,
+          dragPreviewLine.y2,
+          dragPreviewLine.spec,
+          true
+        );
+        bondsLayer.appendChild(pg);
+      }
+
+      items.forEach((item, index) => {
+        const d = getDims(item);
+        const el = document.createElement('div');
+        el.style.left = `${item.x}px`;
+        el.style.top = `${item.y}px`;
+        el.style.zIndex = `${10 + item.level * 10 + index}`;
+
+        if (item.kind === 'brick') {
+          const def = getBrickColors(item);
+          el.className = 'board-item';
+          if (selectedId === item.id) el.classList.add('selected');
+          if (pendingBondFromId === item.id) el.classList.add('bond-source');
+
+          el.style.width = `${d.w}px`;
+          el.style.height = `${d.h}px`;
+          el.style.backgroundColor = def.top;
+          el.style.border = `2px solid ${def.border}`;
+          el.style.gridTemplateColumns = `repeat(${d.cols}, 1fr)`;
+          el.style.gridTemplateRows = `repeat(${d.rows}, 1fr)`;
+
+          const lift = item.level * 3;
+          el.style.boxShadow = `0 ${3 + lift}px ${4 + lift * 1.5}px rgba(15, 23, 42, ${0.22 + Math.min(0.2, item.level * 0.06)})`;
+
+          for (let i = 0; i < d.cols * d.rows; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'stud-cell';
+            const stud = document.createElement('div');
+            stud.className = 'stud-dot';
+            stud.style.backgroundColor = def.stud;
+            cell.appendChild(stud);
+            el.appendChild(cell);
+          }
+        } else if (item.kind === 'bond_piece') {
+          el.className = 'board-item';
+          if (selectedId === item.id) el.classList.add('selected');
+          el.style.width = `${d.w}px`;
+          el.style.height = `${d.h}px`;
+          el.style.display = 'flex';
+          el.style.alignItems = 'center';
+          el.style.justifyContent = 'center';
+          el.style.background = 'transparent';
+
+          const spec = BOND_MAP[item.bondTypeId] || DEFAULT_BOND_TYPES[0];
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', d.w);
+          svg.setAttribute('height', d.h);
+          svg.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`);
+          svg.style.pointerEvents = 'none';
+          svg.style.overflow = 'visible';
+
+          const rad = ((item.rot || 0) * Math.PI) / 180;
+          const dx = Math.cos(rad);
+          const dy = Math.sin(rad);
+          const half = Math.max(8, Math.max(d.w, d.h) / 2 - 2);
+          const cx0 = d.w / 2;
+          const cy0 = d.h / 2;
+          appendParallelLines(
+            svg,
+            cx0 - dx * half, cy0 - dy * half,
+            cx0 + dx * half, cy0 + dy * half,
+            spec,
+            false,
+            false
+          );
+          el.appendChild(svg);
+        } else if (item.kind === 'text_label') {
+          el.className = 'board-text-label';
+          if (selectedId === item.id) el.classList.add('selected');
+          el.style.width = `${d.w}px`;
+          el.style.height = `${d.h}px`;
+          const span = document.createElement('span');
+          span.textContent = item.label;
+          span.style.pointerEvents = 'none';
+          if (item.rot) {
+            span.style.display = 'inline-block';
+            span.style.transform = `rotate(${item.rot}deg)`;
+          }
+          el.appendChild(span);
+        } else {
+          el.className = 'board-token';
+          if (selectedId === item.id) el.classList.add('selected');
+          el.style.width = `${d.w}px`;
+          el.style.height = `${d.h}px`;
+          if (isArrowToken(item)) {
+            el.appendChild(createArrowTokenSvg(d.w, d.h, item.rot || 0, item.label === '⇄'));
+          } else {
+            if (item.label.length >= 3) el.style.fontSize = '11px';
+            else if (item.label.length === 2) el.style.fontSize = '14px';
+            const span = document.createElement('span');
+            span.textContent = item.label;
+            span.style.pointerEvents = 'none';
+            if (item.rot) {
+              span.style.display = 'inline-block';
+              span.style.transform = `rotate(${item.rot}deg)`;
+            }
+            el.appendChild(span);
+          }
+        }
+
+        bindBoardItemInteractions(el, item);
+        itemsLayer.appendChild(el);
+      });
+    }
+
+    function bindBoardItemInteractions(el, item) {
+      el.addEventListener('pointerdown', (e) => {
+        if (isPinching2D) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        // Modalità creazione legame
+        if (activeBondTypeId !== null && item.kind === 'brick') {
+          const d = getDims(item);
+          const startCenter = { x: item.x + d.w / 2, y: item.y + d.h / 2 };
+          const spec = BOND_MAP[activeBondTypeId] || DEFAULT_BOND_TYPES[0];
+
+          if (pendingBondFromId && pendingBondFromId !== item.id) {
+            addOrUpdateBond(pendingBondFromId, item.id, activeBondTypeId);
+            pendingBondFromId = null;
+            dragPreviewLine = null;
+            render();
+            return;
+          }
+
+          pendingBondFromId = item.id;
+          render();
+
+          let draggedBond = false;
+          const onBondMove = (ev) => {
+            const wPt = screenToWorld(ev.clientX, ev.clientY);
+            if (Math.hypot(wPt.x - startCenter.x, wPt.y - startCenter.y) > 18) {
+              draggedBond = true;
+              const edgeStart = getEdgeIntersection({ x: item.x, y: item.y, w: d.w, h: d.h }, wPt);
+              dragPreviewLine = { x1: edgeStart.x, y1: edgeStart.y, x2: wPt.x, y2: wPt.y, spec };
+              render();
+            }
+          };
+
+          const onBondUp = (ev) => {
+            window.removeEventListener('pointermove', onBondMove);
+            window.removeEventListener('pointerup', onBondUp);
+            window.removeEventListener('pointercancel', onBondUp);
+
+            if (draggedBond) {
+              const wPt = screenToWorld(ev.clientX, ev.clientY);
+              const target = [...items].reverse().find(other => {
+                if (other.id === item.id || other.kind !== 'brick') return false;
+                const od = getDims(other);
+                return wPt.x >= other.x && wPt.x <= other.x + od.w && wPt.y >= other.y && wPt.y <= other.y + od.h;
+              });
+              if (target) {
+                addOrUpdateBond(item.id, target.id, activeBondTypeId);
+              }
+              pendingBondFromId = null;
+              dragPreviewLine = null;
+              render();
+            }
+          };
+
+          window.addEventListener('pointermove', onBondMove);
+          window.addEventListener('pointerup', onBondUp);
+          window.addEventListener('pointercancel', onBondUp);
+          return;
+        }
+
+        // Selezione e spostamento pezzo
+        const origIndex = items.findIndex(i => i.id === item.id);
+        selectedId = item.id;
+        selectedBondId = null;
+        bringToTopAndRestack(item.id);
+        hideContextMenu();
+        render();
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = item.x;
+        const origY = item.y;
+        let hasMoved = false;
+
+        const onMove = (ev) => {
+          if (isPinching2D) return;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!hasMoved && Math.hypot(dx, dy) >= 8) {
+            hasMoved = true;
+          }
+          if (hasMoved) {
+            item.x = snapForItem(item, origX + dx / zoom2D);
+            item.y = snapForItem(item, origY + dy / zoom2D);
+            recomputeStackLevels();
+            showSnapGuide(item);
+            updateTrashHighlight(ev.clientX, ev.clientY);
+            render();
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          clearBtn.classList.remove('trash-hover');
+          hideSnapGuide();
+
+          if (hasMoved) {
+            if (isOverClear(ev.clientX, ev.clientY)) {
+              deleteItem(item.id);
+            } else if ((item.x !== origX || item.y !== origY) && hasOverlapWithOthers(item)) {
+              askOverlapConfirm(
+                () => {
+                  saveState();
+                  showContextMenuFor(item);
+                },
+                () => {
+                  item.x = origX;
+                  item.y = origY;
+                  const curIdx = items.findIndex(i => i.id === item.id);
+                  if (curIdx !== -1 && origIndex !== -1) {
+                    const [moved] = items.splice(curIdx, 1);
+                    items.splice(Math.min(origIndex, items.length), 0, moved);
+                  }
+                  recomputeStackLevels();
+                  saveState();
+                  render();
+                  showContextMenuFor(item);
+                }
+              );
+            } else {
+              saveState();
+              showContextMenuFor(item);
+            }
+          } else {
+            showContextMenuFor(item);
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    boardEl.addEventListener('pointerdown', (e) => {
+      if (is3DMode) return;
+      if (e.target.closest('.mini-menu') || e.target.closest('.zoom-controls')) return;
+      selectedId = null;
+      selectedBondId = null;
+      pendingBondFromId = null;
+      dragPreviewLine = null;
+      hideContextMenu();
+      render();
+    });
+
+    /* =========================================================================
+       PINCH-TO-ZOOM & PAN A DUE DITA NATIVO SU IPADOS (LAVAGNA 2D)
+       ========================================================================= */
+    let isPinching2D = false;
+    let pinch2DStartDist = 0;
+    let pinch2DStartZoom = 1;
+    let pinch2DLastMid = null;
+
+    boardEl.addEventListener('touchstart', (e) => {
+      if (is3DMode) return;
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        isPinching2D = true;
+        hideContextMenu();
+        hideSnapGuide();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        pinch2DStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        pinch2DStartZoom = zoom2D;
+        const rect = boardEl.getBoundingClientRect();
+        pinch2DLastMid = {
+          x: (t1.clientX + t2.clientX) / 2 - rect.left,
+          y: (t1.clientY + t2.clientY) / 2 - rect.top
+        };
+      }
+    }, { passive: false });
+
+    boardEl.addEventListener('touchmove', (e) => {
+      if (is3DMode || !isPinching2D || e.touches.length !== 2) return;
+      e.preventDefault();
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const rect = boardEl.getBoundingClientRect();
+      const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+
+      if (pinch2DLastMid) {
+        panX2D += midX - pinch2DLastMid.x;
+        panY2D += midY - pinch2DLastMid.y;
+      }
+      if (pinch2DStartDist > 0) {
+        const targetZoom = pinch2DStartZoom * (dist / pinch2DStartDist);
+        zoom2DAtPoint(targetZoom, midX, midY);
+      } else {
+        apply2DTransform();
+      }
+      pinch2DLastMid = { x: midX, y: midY };
+    }, { passive: false });
+
+    boardEl.addEventListener('touchend', (e) => {
+      if (isPinching2D && e.touches.length < 2) {
+        isPinching2D = false;
+        pinch2DLastMid = null;
+        saveState();
+      }
+    }, { passive: false });
+
+    boardEl.addEventListener('touchcancel', () => {
+      if (isPinching2D) {
+        isPinching2D = false;
+        pinch2DLastMid = null;
+      }
+    }, { passive: false });
+
+    /* TASTINI COMPATTI + / − / ↺ IN ALTO A DESTRA (VALIDI SIA IN 2D CHE IN 3D) */
+    document.getElementById('btn-zoom-in').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (is3DMode) {
+        cam3D.zoom = Math.min(95, cam3D.zoom + 7);
+        saveState();
+        draw3DScene();
+      } else {
+        const rect = boardEl.getBoundingClientRect();
+        zoom2DAtPoint(zoom2D + 0.15, rect.width / 2, rect.height / 2);
+        saveState();
+      }
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (is3DMode) {
+        cam3D.zoom = Math.max(20, cam3D.zoom - 7);
+        saveState();
+        draw3DScene();
+      } else {
+        const rect = boardEl.getBoundingClientRect();
+        zoom2DAtPoint(zoom2D - 0.15, rect.width / 2, rect.height / 2);
+        saveState();
+      }
+    });
+
+    document.getElementById('btn-zoom-reset').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (is3DMode) {
+        resetCam3D();
+      } else {
+        resetView2D();
+      }
+    });
+
+    /* =========================================================================
+       MOTORE 3D SOLIDO A FACCE CHIUSE SU HTML5 CANVAS NATIVO
+       ========================================================================= */
+    function resetCam3D() {
+      cam3D.yaw = 0.62;
+      cam3D.pitch = 0.68;
+      cam3D.zoom = 44;
+      saveState();
+      draw3DScene();
+    }
+
+    function transformToCamera(wx, wy, wz) {
+      const cosY = Math.cos(cam3D.yaw);
+      const sinY = Math.sin(cam3D.yaw);
+      const rx = wx * cosY - wz * sinY;
+      const rz = wx * sinY + wz * cosY;
+
+      const sinP = Math.sin(cam3D.pitch);
+      const cosP = Math.cos(cam3D.pitch);
+      const cx3 = rx;
+      const cy3 = wy * cosP - rz * sinP;
+      const cz3 = rz * cosP + wy * sinP;
+      return { x: cx3, y: cy3, z: cz3 };
+    }
+
+    function projectCamPoint(cp, screenCx, screenCy) {
+      return {
+        x: screenCx + cp.x * cam3D.zoom,
+        y: screenCy - cp.y * cam3D.zoom,
+        z: cp.z
+      };
+    }
+
+    function addSolidBoxPolys(polyList, x0, y0, z0, x1, y1, z1, colors, screenCx, screenCy, layerBias) {
+      const v000 = transformToCamera(x0, y0, z0);
+      const v100 = transformToCamera(x1, y0, z0);
+      const v101 = transformToCamera(x1, y0, z1);
+      const v001 = transformToCamera(x0, y0, z1);
+
+      const v010 = transformToCamera(x0, y1, z0);
+      const v110 = transformToCamera(x1, y1, z0);
+      const v111 = transformToCamera(x1, y1, z1);
+      const v011 = transformToCamera(x0, y1, z1);
+
+      const faces = [
+        { verts: [v010, v011, v111, v110], fill: colors.top, stroke: colors.border, isTop: true },
+        { verts: [v000, v100, v101, v001], fill: colors.bottom, stroke: colors.border },
+        { verts: [v001, v101, v111, v011], fill: colors.front, stroke: colors.border },
+        { verts: [v100, v000, v010, v110], fill: colors.back, stroke: colors.border },
+        { verts: [v101, v100, v110, v111], fill: colors.right, stroke: colors.border },
+        { verts: [v000, v001, v011, v010], fill: colors.left, stroke: colors.border }
+      ];
+
+      faces.forEach(f => {
+        const pts = f.verts.map(v => projectCamPoint(v, screenCx, screenCy));
+        let signedArea = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const pA = pts[i];
+          const pB = pts[(i + 1) % pts.length];
+          signedArea += (pA.x * pB.y - pB.x * pA.y);
+        }
+        if (signedArea < -0.05) {
+          const avgZ = f.verts.reduce((acc, v) => acc + v.z, 0) / f.verts.length;
+          polyList.push({
+            pts,
+            fill: f.fill,
+            stroke: f.stroke,
+            lineWidth: 1.25,
+            depth: avgZ + (layerBias || 0),
+            isTop: !!f.isTop
+          });
+        }
+      });
+    }
+
+    function addSolidCylinderPolys(polyList, cxW, yBase, czW, radius, height, colors, screenCx, screenCy, layerBias) {
+      const segs = 16;
+      const yTop = yBase + height;
+      const botRingCam = [];
+      const topRingCam = [];
+      const botRingScr = [];
+      const topRingScr = [];
+
+      // Angolo negativo per avere winding antiorario in (x, z) coerente con addSolidBoxPolys
+      for (let i = 0; i < segs; i++) {
+        const ang = -(i / segs) * Math.PI * 2;
+        const wx = cxW + Math.cos(ang) * radius;
+        const wz = czW + Math.sin(ang) * radius;
+        const cb = transformToCamera(wx, yBase, wz);
+        const ct = transformToCamera(wx, yTop, wz);
+        botRingCam.push(cb);
+        topRingCam.push(ct);
+        botRingScr.push(projectCamPoint(cb, screenCx, screenCy));
+        topRingScr.push(projectCamPoint(ct, screenCx, screenCy));
+      }
+
+      for (let i = 0; i < segs; i++) {
+        const next = (i + 1) % segs;
+        const quadScr = [botRingScr[next], topRingScr[next], topRingScr[i], botRingScr[i]];
+        let signedArea = 0;
+        for (let k = 0; k < 4; k++) {
+          const pA = quadScr[k];
+          const pB = quadScr[(k + 1) % 4];
+          signedArea += (pA.x * pB.y - pB.x * pA.y);
+        }
+        if (signedArea < -0.02) {
+          const avgZ = (botRingCam[i].z + topRingCam[i].z + topRingCam[next].z + botRingCam[next].z) * 0.25;
+          const angMid = -((i + 0.5) / segs) * Math.PI * 2;
+          const shade = Math.cos(angMid - 0.7) > 0 ? colors.sideLight : colors.sideDark;
+          polyList.push({
+            pts: quadScr,
+            fill: shade,
+            stroke: null,
+            lineWidth: 0,
+            depth: avgZ + (layerBias || 0)
+          });
+        }
+      }
+
+      let topArea = 0;
+      for (let i = 0; i < segs; i++) {
+        const pA = topRingScr[i];
+        const pB = topRingScr[(i + 1) % segs];
+        topArea += (pA.x * pB.y - pB.x * pA.y);
+      }
+      if (topArea < -0.02) {
+        const topCenterCam = transformToCamera(cxW, yTop, czW);
+        polyList.push({
+          pts: topRingScr,
+          fill: colors.stud,
+          stroke: colors.border,
+          lineWidth: 1.05,
+          depth: topCenterCam.z + (layerBias || 0) + 0.01
+        });
+      }
+    }
+
+    function addSolidBond3DPolys(polyList, w1, w2, spec, screenCx, screenCy) {
+      const dx = w2.x - w1.x;
+      const dz = w2.z - w1.z;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.05) return;
+
+      const ux = dx / len;
+      const uz = dz / len;
+      const nx = -uz;
+      const nz = ux;
+
+      const order = spec.order || 1;
+      const offsets = order === 1 ? [0] : order === 2 ? [-0.14, 0.14] : [-0.22, 0, 0.22];
+      const halfThick = order === 1 ? 0.065 : 0.048;
+      const halfH = 0.055;
+      const yMid = (w1.y + w2.y) * 0.5;
+
+      const baseColor = spec.color || '#0f172a';
+      const bondColors = {
+        top: adjustHex(baseColor, 15),
+        bottom: adjustHex(baseColor, -35),
+        front: baseColor,
+        back: baseColor,
+        left: adjustHex(baseColor, -25),
+        right: adjustHex(baseColor, 10),
+        border: adjustHex(baseColor, -40)
+      };
+
+      const endFrac = spec.arrow ? Math.max(0.2, 1 - 0.34 / len) : 1;
+      const segDx = dx * endFrac;
+      const segDz = dz * endFrac;
+      const segments = spec.dashed ? Math.max(2, Math.floor(len / 0.35)) : 1;
+
+      offsets.forEach(off => {
+        for (let s = 0; s < segments; s++) {
+          if (spec.dashed && s % 2 === 1) continue;
+          const t0 = s / segments;
+          const t1 = (s + 1) / segments;
+          const ax = w1.x + segDx * t0 + nx * off;
+          const az = w1.z + segDz * t0 + nz * off;
+          const bx = w1.x + segDx * t1 + nx * off;
+          const bz = w1.z + segDz * t1 + nz * off;
+
+          const p00 = transformToCamera(ax - nx * halfThick, yMid - halfH, az - nz * halfThick);
+          const p10 = transformToCamera(ax + nx * halfThick, yMid - halfH, az + nz * halfThick);
+          const p11 = transformToCamera(bx + nx * halfThick, yMid - halfH, bz + nz * halfThick);
+          const p01 = transformToCamera(bx - nx * halfThick, yMid - halfH, bz - nz * halfThick);
+
+          const q00 = transformToCamera(ax - nx * halfThick, yMid + halfH, az - nz * halfThick);
+          const q10 = transformToCamera(ax + nx * halfThick, yMid + halfH, az + nz * halfThick);
+          const q11 = transformToCamera(bx + nx * halfThick, yMid + halfH, bz + nz * halfThick);
+          const q01 = transformToCamera(bx - nx * halfThick, yMid + halfH, bz - nz * halfThick);
+
+          const faces = [
+            { verts: [q00, q01, q11, q10], fill: bondColors.top },
+            { verts: [p00, p10, p11, p01], fill: bondColors.bottom },
+            { verts: [p01, p11, q11, q01], fill: bondColors.front },
+            { verts: [p10, p00, q00, q10], fill: bondColors.back },
+            { verts: [p11, p10, q10, q11], fill: bondColors.right },
+            { verts: [p00, p01, q01, q00], fill: bondColors.left }
+          ];
+
+          faces.forEach(f => {
+            const pts = f.verts.map(v => projectCamPoint(v, screenCx, screenCy));
+            let signedArea = 0;
+            for (let i = 0; i < pts.length; i++) {
+              const pA = pts[i];
+              const pB = pts[(i + 1) % pts.length];
+              signedArea += (pA.x * pB.y - pB.x * pA.y);
+            }
+            if (signedArea < -0.02) {
+              const avgZ = f.verts.reduce((acc, v) => acc + v.z, 0) / f.verts.length;
+              polyList.push({
+                pts,
+                fill: f.fill,
+                stroke: bondColors.border,
+                lineWidth: 0.9,
+                depth: avgZ
+              });
+            }
+          });
+        }
+      });
+
+      if (spec.arrow) {
+        const headLen = Math.min(0.42, len * 0.45);
+        const headW = 0.2;
+        const tipX = w2.x;
+        const tipZ = w2.z;
+        const baseX = w2.x - ux * headLen;
+        const baseZ = w2.z - uz * headLen;
+        const tipCam = transformToCamera(tipX, yMid + halfH, tipZ);
+        const b1Cam = transformToCamera(baseX + nx * headW, yMid + halfH, baseZ + nz * headW);
+        const b2Cam = transformToCamera(baseX - nx * headW, yMid + halfH, baseZ - nz * headW);
+        const pts = [tipCam, b1Cam, b2Cam].map(v => projectCamPoint(v, screenCx, screenCy));
+        polyList.push({
+          pts,
+          fill: baseColor,
+          stroke: bondColors.border,
+          lineWidth: 0.9,
+          depth: (tipCam.z + b1Cam.z + b2Cam.z) / 3 + 0.02
+        });
+      }
+    }
+
+    function render3DToContext(ctx, W, H, showGrid) {
+      const cx = W / 2;
+      const cy = H / 2 + 16;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      if (showGrid) {
+        const gridHalf = 9;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = -gridHalf; i <= gridHalf; i++) {
+          const pA = projectCamPoint(transformToCamera(i, 0, -gridHalf), cx, cy);
+          const pB = projectCamPoint(transformToCamera(i, 0, gridHalf), cx, cy);
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+
+          const pC = projectCamPoint(transformToCamera(-gridHalf, 0, i), cx, cy);
+          const pD = projectCamPoint(transformToCamera(gridHalf, 0, i), cx, cy);
+          ctx.beginPath();
+          ctx.moveTo(pC.x, pC.y);
+          ctx.lineTo(pD.x, pD.y);
+          ctx.stroke();
+        }
+      }
+
+      if (items.length === 0) return;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      items.forEach(item => {
+        const d = getDims(item);
+        minX = Math.min(minX, item.x);
+        maxX = Math.max(maxX, item.x + d.w);
+        minY = Math.min(minY, item.y);
+        maxY = Math.max(maxY, item.y + d.h);
+      });
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+
+      const brickH = 0.72;
+      const studH = 0.21;
+      const studR = 0.27;
+      const polyList = [];
+      const textOverlays = [];
+      const alwaysVisibleLabels = [];
+      const itemCenters3D = new Map();
+
+      items.forEach(item => {
+        const d = getDims(item);
+        const x0 = (item.x - midX) / CELL;
+        const z0 = (item.y - midY) / CELL;
+        const x1 = x0 + d.cols;
+        const z1 = z0 + d.rows;
+        const y0 = item.level * brickH;
+        const y1 = item.kind === 'brick' ? y0 + brickH : y0 + 0.18;
+
+        const centerWorld = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 };
+        itemCenters3D.set(item.id, {
+          x: centerWorld.x,
+          y: centerWorld.y,
+          z: centerWorld.z,
+          x0, z0, x1, z1
+        });
+
+        if (item.kind === 'brick') {
+          const def = getBrickColors(item);
+          const isSel3D = is3DMode && selected3DBrickId === item.id;
+          const gap = 0.018;
+          const colors = {
+            top: def.top,
+            bottom: def.border,
+            front: def.front,
+            back: def.side,
+            right: def.side,
+            left: def.front,
+            border: isSel3D ? '#f59e0b' : def.border
+          };
+
+          const beforeLen = polyList.length;
+          addSolidBoxPolys(
+            polyList,
+            x0 + gap, y0, z0 + gap,
+            x1 - gap, y1, z1 - gap,
+            colors,
+            cx, cy,
+            item.level * 0.02
+          );
+
+          // Suddivide la faccia superiore per cella 1x1 nei mattoncini multi-stud
+          // per evitare che la faccia unica copra gli stud più lontani dal centro
+          if (d.cols > 1 || d.rows > 1) {
+            const topIdx = polyList.findIndex((p, idx) => idx >= beforeLen && p.isTop);
+            if (topIdx !== -1) {
+              polyList.splice(topIdx, 1);
+              for (let c = 0; c < d.cols; c++) {
+                for (let r = 0; r < d.rows; r++) {
+                  const sx0 = x0 + c + (c === 0 ? gap : 0);
+                  const sx1 = x0 + c + 1 - (c === d.cols - 1 ? gap : 0);
+                  const sz0 = z0 + r + (r === 0 ? gap : 0);
+                  const sz1 = z0 + r + 1 - (r === d.rows - 1 ? gap : 0);
+                  const va = transformToCamera(sx0, y1, sz0);
+                  const vb = transformToCamera(sx0, y1, sz1);
+                  const vc = transformToCamera(sx1, y1, sz1);
+                  const vd = transformToCamera(sx1, y1, sz0);
+                  const avgZ = (va.z + vb.z + vc.z + vd.z) * 0.25;
+                  polyList.push({
+                    pts: [va, vb, vc, vd].map(v => projectCamPoint(v, cx, cy)),
+                    fill: colors.top,
+                    stroke: colors.top,
+                    lineWidth: 0.6,
+                    depth: avgZ + item.level * 0.02,
+                    itemId: item.id
+                  });
+                }
+              }
+            }
+          }
+
+          const studColors = {
+            stud: def.stud,
+            sideLight: def.front,
+            sideDark: def.side,
+            border: isSel3D ? '#f59e0b' : def.border
+          };
+          const beforeStudsLen = polyList.length;
+          for (let c = 0; c < d.cols; c++) {
+            for (let r = 0; r < d.rows; r++) {
+              addSolidCylinderPolys(
+                polyList,
+                x0 + 0.5 + c,
+                y1,
+                z0 + 0.5 + r,
+                studR,
+                studH,
+                studColors,
+                cx, cy,
+                item.level * 0.02 + 0.01
+              );
+            }
+          }
+          for (let k = beforeLen; k < polyList.length; k++) {
+            polyList[k].itemId = item.id;
+            if (isSel3D && k < beforeStudsLen && polyList[k].stroke && polyList[k].stroke !== colors.top) {
+              polyList[k].lineWidth = 2.4;
+            }
+          }
+        } else if (item.kind === 'bond_piece') {
+          const spec = BOND_MAP[item.bondTypeId] || DEFAULT_BOND_TYPES[0];
+          const rad = ((item.rot || 0) * Math.PI) / 180;
+          const dx = Math.cos(rad);
+          const dz = Math.sin(rad);
+          const cxW = (x0 + x1) / 2;
+          const czW = (z0 + z1) / 2;
+          const halfLen = Math.max(d.cols, d.rows) * 0.5 - 0.08;
+          const yMid = y0 + 0.36;
+          addSolidBond3DPolys(
+            polyList,
+            { x: cxW - dx * halfLen, y: yMid, z: czW - dz * halfLen },
+            { x: cxW + dx * halfLen, y: yMid, z: czW + dz * halfLen },
+            spec,
+            cx, cy
+          );
+        } else {
+          const gap = 0.06;
+          addSolidBoxPolys(
+            polyList,
+            x0 + gap, y0, z0 + gap,
+            x1 - gap, y1, z1 - gap,
+            {
+              top: '#ffffff',
+              bottom: '#94a3b8',
+              front: '#e2e8f0',
+              back: '#cbd5e1',
+              right: '#cbd5e1',
+              left: '#e2e8f0',
+              border: '#475569'
+            },
+            cx, cy,
+            item.level * 0.02
+          );
+
+          if (isArrowToken(item)) {
+            if (Math.sin(cam3D.pitch) >= -0.05) {
+              const rad = ((item.rot || 0) * Math.PI) / 180;
+              const dx = Math.cos(rad);
+              const dz = Math.sin(rad);
+              const nx = -dz;
+              const nz = dx;
+              const cxW = (x0 + x1) / 2;
+              const czW = (z0 + z1) / 2;
+              const yArrow = y1 + 0.015;
+              const halfLen = Math.max(d.cols, d.rows) * 0.5 - 0.14;
+              const headL = 0.24;
+              const headW = 0.17;
+              const shaftW = 0.055;
+              const topCam = transformToCamera(cxW, yArrow, czW);
+              const arrowDepth = topCam.z + item.level * 0.02 + 0.03;
+
+              const pushArrowPoly = (worldPts) => {
+                const camPts = worldPts.map(([px, pz]) => transformToCamera(px, yArrow, pz));
+                polyList.push({
+                  pts: camPts.map(v => projectCamPoint(v, cx, cy)),
+                  fill: '#0f172a',
+                  stroke: '#0f172a',
+                  lineWidth: 0.5,
+                  depth: arrowDepth
+                });
+              };
+
+              if (item.label === '⇄') {
+                // Freccia superiore verso +dir
+                const o1 = -0.11;
+                const s1 = -halfLen + 0.12;
+                const e1 = halfLen - headL;
+                pushArrowPoly([
+                  [cxW + dx * s1 + nx * (o1 - 0.04), czW + dz * s1 + nz * (o1 - 0.04)],
+                  [cxW + dx * e1 + nx * (o1 - 0.04), czW + dz * e1 + nz * (o1 - 0.04)],
+                  [cxW + dx * e1 + nx * (o1 + 0.04), czW + dz * e1 + nz * (o1 + 0.04)],
+                  [cxW + dx * s1 + nx * (o1 + 0.04), czW + dz * s1 + nz * (o1 + 0.04)]
+                ]);
+                pushArrowPoly([
+                  [cxW + dx * halfLen + nx * o1, czW + dz * halfLen + nz * o1],
+                  [cxW + dx * e1 + nx * (o1 - 0.12), czW + dz * e1 + nz * (o1 - 0.12)],
+                  [cxW + dx * e1 + nx * (o1 + 0.04), czW + dz * e1 + nz * (o1 + 0.04)]
+                ]);
+                // Freccia inferiore verso -dir
+                const o2 = 0.11;
+                const s2 = halfLen - 0.12;
+                const e2 = -halfLen + headL;
+                pushArrowPoly([
+                  [cxW + dx * s2 + nx * (o2 - 0.04), czW + dz * s2 + nz * (o2 - 0.04)],
+                  [cxW + dx * e2 + nx * (o2 - 0.04), czW + dz * e2 + nz * (o2 - 0.04)],
+                  [cxW + dx * e2 + nx * (o2 + 0.04), czW + dz * e2 + nz * (o2 + 0.04)],
+                  [cxW + dx * s2 + nx * (o2 + 0.04), czW + dz * s2 + nz * (o2 + 0.04)]
+                ]);
+                pushArrowPoly([
+                  [cxW - dx * halfLen + nx * o2, czW - dz * halfLen + nz * o2],
+                  [cxW + dx * e2 + nx * (o2 + 0.12), czW + dz * e2 + nz * (o2 + 0.12)],
+                  [cxW + dx * e2 + nx * (o2 - 0.04), czW + dz * e2 + nz * (o2 - 0.04)]
+                ]);
+              } else {
+                const shaftEnd = halfLen - headL;
+                pushArrowPoly([
+                  [cxW - dx * halfLen - nx * shaftW, czW - dz * halfLen - nz * shaftW],
+                  [cxW + dx * shaftEnd - nx * shaftW, czW + dz * shaftEnd - nz * shaftW],
+                  [cxW + dx * shaftEnd + nx * shaftW, czW + dz * shaftEnd + nz * shaftW],
+                  [cxW - dx * halfLen + nx * shaftW, czW - dz * halfLen + nz * shaftW]
+                ]);
+                pushArrowPoly([
+                  [cxW + dx * halfLen, czW + dz * halfLen],
+                  [cxW + dx * shaftEnd - nx * headW, czW + dz * shaftEnd - nz * headW],
+                  [cxW + dx * shaftEnd + nx * headW, czW + dz * shaftEnd + nz * headW]
+                ]);
+              }
+            }
+          } else {
+            const topCam = transformToCamera((x0 + x1) / 2, y1 + 0.005, (z0 + z1) / 2);
+            const topScr = projectCamPoint(topCam, cx, cy);
+            if (item.kind === 'text_label') {
+              alwaysVisibleLabels.push({
+                label: item.label,
+                x: topScr.x,
+                y: topScr.y,
+                rot: item.rot || 0
+              });
+            } else {
+              textOverlays.push({
+                label: item.label,
+                x: topScr.x,
+                y: topScr.y
+              });
+            }
+          }
+        }
+      });
+
+      bonds.forEach(bond => {
+        const a = itemCenters3D.get(bond.fromId);
+        const b = itemCenters3D.get(bond.toId);
+        if (!a || !b) return;
+
+        const raw1 = getEdgeIntersection({ x: a.x0, y: a.z0, w: a.x1 - a.x0, h: a.z1 - a.z0 }, { x: b.x, y: b.z });
+        const raw2 = getEdgeIntersection({ x: b.x0, y: b.z0, w: b.x1 - b.x0, h: b.z1 - b.z0 }, { x: a.x, y: a.z });
+        const scaled = scaleSegmentAroundMid(raw1, raw2, typeof bond.scale === 'number' ? bond.scale : 1);
+
+        addSolidBond3DPolys(
+          polyList,
+          { x: scaled.p1.x, y: a.y, z: scaled.p1.y },
+          { x: scaled.p2.x, y: b.y, z: scaled.p2.y },
+          getBondSpec(bond),
+          cx, cy
+        );
+      });
+
+      polyList.sort((p1, p2) => p1.depth - p2.depth);
+
+      polyList.forEach(poly => {
+        ctx.beginPath();
+        ctx.moveTo(poly.pts[0].x, poly.pts[0].y);
+        for (let i = 1; i < poly.pts.length; i++) {
+          ctx.lineTo(poly.pts[i].x, poly.pts[i].y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = poly.fill;
+        ctx.fill();
+        if (poly.stroke) {
+          ctx.strokeStyle = poly.stroke;
+          ctx.lineWidth = poly.lineWidth;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+      });
+
+      if (Math.cos(cam3D.pitch) > 0.1) {
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        textOverlays.forEach(t => {
+          const factor = t.label.length >= 3 ? 0.3 : t.label.length === 2 ? 0.38 : 0.48;
+          ctx.font = `900 ${Math.max(10, Math.round(cam3D.zoom * factor))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(t.label, t.x, t.y);
+        });
+      }
+
+      // Etichette personalizzate ("A") sempre visibili in 3D da qualsiasi angolazione
+      alwaysVisibleLabels.forEach(t => {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        if (t.rot) ctx.rotate((t.rot * Math.PI) / 180);
+        const fontSize = Math.max(12, Math.round(cam3D.zoom * 0.36));
+        ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const metrics = ctx.measureText(t.label);
+        const bw = metrics.width + 14;
+        const bh = fontSize + 10;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(t.label, 0, 1);
+        ctx.restore();
+      });
+      return polyList;
+    }
+
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    const colorBar3D = document.getElementById('color-bar-3d');
+    const color3DPicker = document.getElementById('color-3d-picker');
+    const color3DSwatches = document.getElementById('color-3d-swatches');
+
+    function init3DColorBar() {
+      color3DSwatches.innerHTML = '';
+      COLOR_SWATCHES.forEach(hex => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'swatch-3d';
+        sw.style.backgroundColor = hex;
+        sw.addEventListener('click', () => apply3DBrickColor(hex));
+        color3DSwatches.appendChild(sw);
+      });
+      color3DPicker.addEventListener('input', (e) => apply3DBrickColor(e.target.value));
+      document.getElementById('color-3d-reset').addEventListener('click', () => {
+        if (selected3DBrickId === null) return;
+        const it = items.find(i => i.id === selected3DBrickId);
+        if (!it) return;
+        delete it.color;
+        const def = BRICK_MAP[it.type] || brickTypes[0];
+        color3DPicker.value = def.top;
+        draw3DScene();
+        render();
+        saveState();
+      });
+      document.getElementById('color-3d-close').addEventListener('click', () => {
+        selected3DBrickId = null;
+        colorBar3D.classList.remove('visible');
+        draw3DScene();
+      });
+    }
+
+    function apply3DBrickColor(hex) {
+      if (selected3DBrickId === null) return;
+      const it = items.find(i => i.id === selected3DBrickId);
+      if (!it || it.kind !== 'brick') return;
+      it.color = hex;
+      color3DPicker.value = hex;
+      draw3DScene();
+      render();
+      saveState();
+    }
+
+    function show3DColorBarFor(itemId) {
+      const it = items.find(i => i.id === itemId && i.kind === 'brick');
+      if (!it) {
+        selected3DBrickId = null;
+        colorBar3D.classList.remove('visible');
+        return;
+      }
+      selected3DBrickId = itemId;
+      color3DPicker.value = getBrickColors(it).top;
+      colorBar3D.classList.add('visible');
+      draw3DScene();
+    }
+
+    function draw3DScene() {
+      if (!is3DMode) return;
+      const rect = view3DEl.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas3DEl.width = rect.width * dpr;
+      canvas3DEl.height = rect.height * dpr;
+
+      const ctx = canvas3DEl.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      last3DPolys = render3DToContext(ctx, rect.width, rect.height, true) || [];
+      ctx.restore();
+    }
+
+    /* CONTROLLI TOUCH & PINCH ZOOM IN VISTA 3D */
+    function bind3DGestures() {
+      init3DColorBar();
+      let dragging1Finger = false;
+      let downPt = null;
+      let maxMoveDist = 0;
+      let prevSingle = null;
+      let prevTouchPinchDist = null;
+
+      canvas3DEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          dragging1Finger = false;
+          prevSingle = null;
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          prevTouchPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+      }, { passive: false });
+
+      canvas3DEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          if (prevTouchPinchDist !== null && prevTouchPinchDist > 0) {
+            cam3D.zoom = Math.max(20, Math.min(95, cam3D.zoom * (dist / prevTouchPinchDist)));
+            draw3DScene();
+          }
+          prevTouchPinchDist = dist;
+        }
+      }, { passive: false });
+
+      canvas3DEl.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2 && prevTouchPinchDist !== null) {
+          prevTouchPinchDist = null;
+          saveState();
+        }
+      }, { passive: false });
+
+      canvas3DEl.addEventListener('pointerdown', (e) => {
+        if (prevTouchPinchDist !== null) return;
+        e.preventDefault();
+        try { canvas3DEl.setPointerCapture(e.pointerId); } catch (err) {}
+        dragging1Finger = true;
+        downPt = { x: e.clientX, y: e.clientY };
+        maxMoveDist = 0;
+        prevSingle = { x: e.clientX, y: e.clientY };
+      });
+
+      canvas3DEl.addEventListener('pointermove', (e) => {
+        if (!dragging1Finger || prevTouchPinchDist !== null || !prevSingle) return;
+        e.preventDefault();
+        if (downPt) {
+          maxMoveDist = Math.max(maxMoveDist, Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y));
+        }
+        const dx = e.clientX - prevSingle.x;
+        const dy = e.clientY - prevSingle.y;
+        prevSingle = { x: e.clientX, y: e.clientY };
+        cam3D.yaw -= dx * 0.011;
+        cam3D.pitch = Math.max(-1.48, Math.min(1.48, cam3D.pitch + dy * 0.009));
+        draw3DScene();
+      });
+
+      const endPtr = (e) => {
+        if (dragging1Finger) {
+          const wasTap = maxMoveDist < 8 && e && typeof e.clientX === 'number';
+          dragging1Finger = false;
+          prevSingle = null;
+          downPt = null;
+          if (wasTap) {
+            const rect = canvas3DEl.getBoundingClientRect();
+            const lx = e.clientX - rect.left;
+            const ly = e.clientY - rect.top;
+            let hitId = null;
+            for (let i = last3DPolys.length - 1; i >= 0; i--) {
+              const p = last3DPolys[i];
+              if (p.itemId && p.pts && pointInPoly(lx, ly, p.pts)) {
+                hitId = p.itemId;
+                break;
+              }
+            }
+            if (hitId !== null) {
+              show3DColorBarFor(hitId);
+            } else if (selected3DBrickId !== null) {
+              selected3DBrickId = null;
+              colorBar3D.classList.remove('visible');
+              draw3DScene();
+            }
+          } else {
+            saveState();
+          }
+        }
+      };
+
+      canvas3DEl.addEventListener('pointerup', endPtr);
+      canvas3DEl.addEventListener('pointercancel', endPtr);
+    }
+
+    function toggle3D(forceState, skipSave) {
+      is3DMode = typeof forceState === 'boolean' ? forceState : !is3DMode;
+      selectedId = null;
+      selectedBondId = null;
+      selected3DBrickId = null;
+      colorBar3D.classList.remove('visible');
+      pendingBondFromId = null;
+      dragPreviewLine = null;
+      hideContextMenu();
+      if (activeBondTypeId !== null) setBondMode(null);
+      render();
+
+      if (is3DMode) {
+        view3DEl.classList.add('visible');
+        btn3D.classList.add('is-3d');
+        btn3DText.textContent = '2D';
+        requestAnimationFrame(() => draw3DScene());
+      } else {
+        view3DEl.classList.remove('visible');
+        btn3D.classList.remove('is-3d');
+        btn3DText.textContent = '3D';
+      }
+      if (!skipSave) saveState();
+    }
+
+    btn3D.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      toggle3D();
+    });
+
+    window.addEventListener('resize', () => {
+      if (is3DMode) draw3DScene();
+    });
+
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) loadState();
+    });
+
+    /* =========================================================================
+       MODALE OPZIONI (NUOVI MATTONCINI, COLORI, LEGAMI E NUMERI)
+       ========================================================================= */
+    const optionsModal = document.getElementById('options-modal');
+    const newBrickColorInput = document.getElementById('new-brick-color');
+    const newBrickSwatchesEl = document.getElementById('new-brick-swatches');
+
+    function initOptionsStaticControls() {
+      newBrickSwatchesEl.innerHTML = '';
+      COLOR_SWATCHES.forEach(hex => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'color-swatch';
+        sw.style.backgroundColor = hex;
+        sw.addEventListener('click', () => {
+          newBrickColorInput.value = hex;
+          document.querySelectorAll('#new-brick-swatches .color-swatch').forEach(el => el.classList.remove('selected'));
+          sw.classList.add('selected');
+        });
+        newBrickSwatchesEl.appendChild(sw);
+      });
+
+      const quickChipsEl = document.getElementById('quick-token-chips');
+      quickChipsEl.innerHTML = '';
+      QUICK_TOKEN_CHIPS.forEach(sym => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'quick-chip';
+        chip.textContent = sym;
+        chip.addEventListener('click', () => {
+          addTokenSymbol(sym);
+        });
+        quickChipsEl.appendChild(chip);
+      });
+
+      document.querySelectorAll('.opt-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          document.querySelectorAll('.opt-tab').forEach(t => t.classList.toggle('active', t === tab));
+          document.querySelectorAll('.opt-panel').forEach(p => p.classList.toggle('active', p.id === `opt-panel-${target}`));
+        });
+      });
+    }
+
+    function renderOptionsLists() {
+      // Lista mattoncini esistenti
+      const bricksListEl = document.getElementById('opt-bricks-list');
+      bricksListEl.innerHTML = '';
+      brickTypes.forEach(b => {
+        const card = document.createElement('div');
+        card.className = 'opt-item-card';
+
+        const info = document.createElement('div');
+        info.className = 'opt-item-info';
+        info.appendChild(buildMiniBrickEl(b));
+
+        const text = document.createElement('div');
+        text.innerHTML = `<div class="opt-item-meta">${b.cols}×${b.rows}</div><div class="opt-item-sub">${b.isDefault ? 'Base' : 'Personalizzato'}</div>`;
+        info.appendChild(text);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.alignItems = 'center';
+        actions.style.gap = '6px';
+
+        const colorPicker = document.createElement('input');
+        colorPicker.type = 'color';
+        colorPicker.className = 'opt-color-input';
+        colorPicker.style.width = '36px';
+        colorPicker.style.height = '36px';
+        colorPicker.value = b.top;
+        colorPicker.title = 'Cambia colore';
+        colorPicker.addEventListener('input', (ev) => {
+          const pal = deriveBrickPalette(ev.target.value);
+          b.top = pal.top;
+          b.front = pal.front;
+          b.side = pal.side;
+          b.border = pal.border;
+          b.stud = pal.stud;
+          rebuildMaps();
+          initPalette();
+          render();
+          if (is3DMode) draw3DScene();
+          saveState();
+          const prevMini = info.querySelector('div');
+          if (prevMini) info.replaceChild(buildMiniBrickEl(b), prevMini);
+        });
+        actions.appendChild(colorPicker);
+
+        if (!b.isDefault) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'opt-del-btn';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Rimuovi dalla barra';
+          delBtn.addEventListener('click', () => {
+            brickTypes = brickTypes.filter(x => x.id !== b.id);
+            items = items.filter(it => !(it.kind === 'brick' && it.type === b.id));
+            const validIds = new Set(items.map(i => i.id));
+            bonds = bonds.filter(bd => validIds.has(bd.fromId) && validIds.has(bd.toId));
+            rebuildMaps();
+            initPalette();
+            renderOptionsLists();
+            recomputeStackLevels();
+            render();
+            if (is3DMode) draw3DScene();
+            saveState();
+          });
+          actions.appendChild(delBtn);
+        }
+
+        card.appendChild(info);
+        card.appendChild(actions);
+        bricksListEl.appendChild(card);
+      });
+
+      // Lista legami attivi
+      const bondsListEl = document.getElementById('opt-bonds-list');
+      bondsListEl.innerHTML = '';
+      bondTypes.forEach(bt => {
+        const card = document.createElement('div');
+        card.className = 'opt-item-card';
+
+        const info = document.createElement('div');
+        info.className = 'opt-item-info';
+
+        const badge = document.createElement('div');
+        badge.style.cssText = `width:36px;height:36px;border-radius:9px;border:1.5px solid #cbd5e1;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:${bt.color || '#0f172a'};`;
+        badge.textContent = bt.symbol;
+
+        const styleDesc = bt.arrow ? 'Freccia' : bt.dashed ? 'Tratteggiato' : bt.order === 3 ? 'Triplo' : bt.order === 2 ? 'Doppio' : 'Singolo';
+        const text = document.createElement('div');
+        text.innerHTML = `<div class="opt-item-meta">${bt.title || bt.symbol}</div><div class="opt-item-sub">${styleDesc}</div>`;
+
+        info.appendChild(badge);
+        info.appendChild(text);
+        card.appendChild(info);
+
+        if (!bt.isDefault) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'opt-del-btn';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            if (activeBondTypeId === bt.id) setBondMode(null);
+            bondTypes = bondTypes.filter(x => x.id !== bt.id);
+            rebuildMaps();
+            initPalette();
+            renderOptionsLists();
+            render();
+            if (is3DMode) draw3DScene();
+            saveState();
+          });
+          card.appendChild(delBtn);
+        }
+
+        bondsListEl.appendChild(card);
+      });
+
+      // Lista numeri / gettoni
+      const tokensListEl = document.getElementById('opt-tokens-list');
+      tokensListEl.innerHTML = '';
+      tokens.forEach((sym, idx) => {
+        const card = document.createElement('div');
+        card.className = 'opt-item-card';
+
+        const info = document.createElement('div');
+        info.className = 'opt-item-info';
+
+        const badge = document.createElement('div');
+        badge.style.cssText = 'width:34px;height:34px;border-radius:8px;border:1.5px solid #94a3b8;background:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#0f172a;';
+        badge.textContent = sym;
+
+        const isDefault = DEFAULT_TOKENS.includes(sym);
+        const text = document.createElement('div');
+        text.innerHTML = `<div class="opt-item-meta">${sym}</div><div class="opt-item-sub">${isDefault ? 'Base' : 'Personalizzato'}</div>`;
+
+        info.appendChild(badge);
+        info.appendChild(text);
+        card.appendChild(info);
+
+        if (tokens.length > 1 && !isDefault) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'opt-del-btn';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            tokens.splice(idx, 1);
+            initPalette();
+            renderOptionsLists();
+            saveState();
+          });
+          card.appendChild(delBtn);
+        }
+
+        tokensListEl.appendChild(card);
+      });
+    }
+
+    function addTokenSymbol(rawSym) {
+      const sym = (rawSym || '').trim().slice(0, 3);
+      if (!sym) return;
+      if (!tokens.includes(sym)) {
+        tokens.push(sym);
+        initPalette();
+        renderOptionsLists();
+        saveState();
+      }
+    }
+
+    document.getElementById('btn-add-brick').addEventListener('click', () => {
+      const cols = parseInt(document.getElementById('new-brick-cols').value, 10) || 2;
+      const rows = parseInt(document.getElementById('new-brick-rows').value, 10) || 1;
+      const hex = newBrickColorInput.value || '#0ea5e9';
+      const pal = deriveBrickPalette(hex);
+      const id = 'CB_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+      brickTypes.push({ id, cols, rows, ...pal, isDefault: false });
+      rebuildMaps();
+      initPalette();
+      renderOptionsLists();
+      saveState();
+    });
+
+    document.getElementById('btn-add-bond').addEventListener('click', () => {
+      const symInput = document.getElementById('new-bond-symbol');
+      const symbol = (symInput.value || '').trim().slice(0, 3) || '⋯';
+      const styleVal = document.getElementById('new-bond-style').value;
+      const color = document.getElementById('new-bond-color').value || '#4f46e5';
+
+      const order = styleVal === 'double' ? 2 : styleVal === 'triple' ? 3 : 1;
+      const dashed = styleVal === 'dashed';
+      const arrow = styleVal === 'arrow';
+      const id = 'BL_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+
+      bondTypes.push({
+        id,
+        symbol,
+        title: `Legame ${symbol}`,
+        order,
+        dashed,
+        arrow,
+        color,
+        isDefault: false
+      });
+      rebuildMaps();
+      initPalette();
+      renderOptionsLists();
+      saveState();
+      symInput.value = '';
+    });
+
+    document.getElementById('btn-add-token').addEventListener('click', () => {
+      const inp = document.getElementById('new-token-label');
+      addTokenSymbol(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+      brickTypes = DEFAULT_BRICK_TYPES.map(b => ({ ...b }));
+      bondTypes = DEFAULT_BOND_TYPES.map(b => ({ ...b }));
+      tokens = [...DEFAULT_TOKENS];
+      rebuildMaps();
+
+      // Rimuove eventuali elementi sulla lavagna riferiti a mattoncini eliminati
+      items = items.filter(it => it.kind !== 'brick' || BRICK_MAP[it.type]);
+      const validIds = new Set(items.map(i => i.id));
+      bonds = bonds.filter(b => validIds.has(b.fromId) && validIds.has(b.toId));
+      setBondMode(null);
+
+      initPalette();
+      renderOptionsLists();
+      recomputeStackLevels();
+      render();
+      if (is3DMode) draw3DScene();
+      saveState();
+    });
+
+    function openOptionsModal() {
+      selectedId = null;
+      hideContextMenu();
+      renderOptionsLists();
+      optionsModal.classList.add('visible');
+    }
+
+    function closeOptionsModal() {
+      optionsModal.classList.remove('visible');
+    }
+
+    document.getElementById('btn-options').addEventListener('click', (e) => {
+      e.preventDefault();
+      openOptionsModal();
+    });
+    document.getElementById('options-close-btn').addEventListener('click', closeOptionsModal);
+    document.getElementById('options-close-top').addEventListener('click', closeOptionsModal);
+    optionsModal.addEventListener('click', (e) => {
+      if (e.target === optionsModal) closeOptionsModal();
+    });
+
+    /* =========================================================================
+       SALVA IN LIBRERIA FOTO IPADOS (WEB SHARE SHEET + ANTEPRIMA NATIVA)
+       ========================================================================= */
+    const saveModal = document.getElementById('save-modal');
+    const savePreviewImg = document.getElementById('save-preview-img');
+    const modalShareBtn = document.getElementById('modal-share-btn');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    let lastGeneratedBlob = null;
+    let lastBlobUrl = null;
+
+    function buildExportCanvas() {
+      const rect = boardEl.getBoundingClientRect();
+      const dpr = 2;
+      const pad = 20;
+      const canvas = document.createElement('canvas');
+      canvas.width = (rect.width + pad * 2) * dpr;
+      canvas.height = (rect.height + pad * 2) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rect.width + pad * 2, rect.height + pad * 2);
+
+      ctx.save();
+      ctx.translate(pad, pad);
+
+      if (is3DMode) {
+        render3DToContext(ctx, rect.width, rect.height, false);
+        ctx.restore();
+        return canvas;
+      }
+
+      bonds.forEach(bond => {
+        const pts = getBondEndpoints(bond);
+        if (!pts) return;
+        const { p1, p2 } = pts;
+
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ux = dx / len;
+        const uy = dy / len;
+        const nx = -uy;
+        const ny = ux;
+        const spec = getBondSpec(bond);
+        const order = spec.order || 1;
+        const offsets = order === 1 ? [0] : order === 2 ? [-4, 4] : [-6.5, 0, 6.5];
+
+        const endX = spec.arrow ? p2.x - ux * 5 : p2.x;
+        const endY = spec.arrow ? p2.y - uy * 5 : p2.y;
+
+        ctx.save();
+        ctx.strokeStyle = spec.color || '#0f172a';
+        ctx.lineWidth = order === 1 ? 4 : 3;
+        ctx.lineCap = 'round';
+        if (spec.dashed) ctx.setLineDash([6, 5]);
+        offsets.forEach(off => {
+          ctx.beginPath();
+          ctx.moveTo(p1.x + nx * off, p1.y + ny * off);
+          ctx.lineTo(endX + nx * off, endY + ny * off);
+          ctx.stroke();
+        });
+        if (spec.arrow) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = spec.color || '#0f172a';
+          const headLen = 11;
+          const headW = 6;
+          const baseX = p2.x - ux * headLen;
+          const baseY = p2.y - uy * headLen;
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(baseX + nx * headW, baseY + ny * headW);
+          ctx.lineTo(baseX - nx * headW, baseY - ny * headW);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      items.forEach(item => {
+        const d = getDims(item);
+        if (item.kind === 'brick') {
+          const def = getBrickColors(item);
+          ctx.fillStyle = def.top;
+          ctx.strokeStyle = def.border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(item.x, item.y, d.w, d.h, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          for (let c = 0; c < d.cols; c++) {
+            for (let r = 0; r < d.rows; r++) {
+              const sx = item.x + c * CELL + CELL / 2;
+              const sy = item.y + r * CELL + CELL / 2;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+              ctx.fillStyle = def.stud;
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        } else if (item.kind === 'bond_piece') {
+          const spec = BOND_MAP[item.bondTypeId] || DEFAULT_BOND_TYPES[0];
+          const rad = ((item.rot || 0) * Math.PI) / 180;
+          const ux = Math.cos(rad);
+          const uy = Math.sin(rad);
+          const nx = -uy;
+          const ny = ux;
+          const half = Math.max(8, Math.max(d.w, d.h) / 2 - 2);
+          const cx0 = item.x + d.w / 2;
+          const cy0 = item.y + d.h / 2;
+          const p1x = cx0 - ux * half;
+          const p1y = cy0 - uy * half;
+          const p2x = cx0 + ux * half;
+          const p2y = cy0 + uy * half;
+          const order = spec.order || 1;
+          const offsets = order === 1 ? [0] : order === 2 ? [-4, 4] : [-6.5, 0, 6.5];
+          const endX = spec.arrow ? p2x - ux * 5 : p2x;
+          const endY = spec.arrow ? p2y - uy * 5 : p2y;
+
+          ctx.save();
+          ctx.strokeStyle = spec.color || '#0f172a';
+          ctx.lineWidth = order === 1 ? 4 : 3;
+          ctx.lineCap = 'round';
+          if (spec.dashed) ctx.setLineDash([6, 5]);
+          offsets.forEach(off => {
+            ctx.beginPath();
+            ctx.moveTo(p1x + nx * off, p1y + ny * off);
+            ctx.lineTo(endX + nx * off, endY + ny * off);
+            ctx.stroke();
+          });
+          if (spec.arrow) {
+            ctx.setLineDash([]);
+            ctx.fillStyle = spec.color || '#0f172a';
+            const headLen = 11;
+            const headW = 6;
+            const baseX = p2x - ux * headLen;
+            const baseY = p2y - uy * headLen;
+            ctx.beginPath();
+            ctx.moveTo(p2x, p2y);
+            ctx.lineTo(baseX + nx * headW, baseY + ny * headW);
+            ctx.lineTo(baseX - nx * headW, baseY - ny * headW);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(item.x, item.y, d.w, d.h, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(item.x + d.w / 2, item.y + d.h / 2);
+          if (item.rot) ctx.rotate((item.rot * Math.PI) / 180);
+          if (isArrowToken(item)) {
+            const half = Math.max(6, Math.max(d.w, d.h) / 2 - 5);
+            ctx.strokeStyle = '#0f172a';
+            ctx.fillStyle = '#0f172a';
+            ctx.lineCap = 'round';
+            if (item.label === '⇄') {
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(-half + 4, -2.5);
+              ctx.lineTo(half - 5, -2.5);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(half, -2.5);
+              ctx.lineTo(half - 6, -6.5);
+              ctx.lineTo(half - 6, -0.5);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(-half + 5, 2.5);
+              ctx.lineTo(half - 4, 2.5);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-half, 2.5);
+              ctx.lineTo(-half + 6, 6.5);
+              ctx.lineTo(-half + 6, 0.5);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.lineWidth = 3.2;
+              ctx.beginPath();
+              ctx.moveTo(-half, 0);
+              ctx.lineTo(half - 5, 0);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(half, 0);
+              ctx.lineTo(half - 7, -5);
+              ctx.lineTo(half - 7, 5);
+              ctx.closePath();
+              ctx.fill();
+            }
+          } else if (item.kind === 'text_label') {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 15px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.label, 0, 1);
+          } else {
+            ctx.fillStyle = '#0f172a';
+            const fontSize = item.label.length >= 3 ? 11 : item.label.length === 2 ? 14 : 18;
+            ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.label, 0, 1);
+          }
+          ctx.restore();
+        }
+      });
+
+      ctx.restore();
+      return canvas;
+    }
+
+    async function triggerNativeShare(blob) {
+      if (!blob) return;
+      try {
+        const file = new File([blob], 'chimica-lego.png', { type: 'image/png' });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({
+            files: [file],
+            title: 'Chimica LEGO'
+          });
+        }
+      } catch (err) {}
+    }
+
+    function openSaveWorkflow() {
+      selectedId = null;
+      hideContextMenu();
+      render();
+
+      const canvas = buildExportCanvas();
+      const dataUrl = canvas.toDataURL('image/png');
+      savePreviewImg.src = dataUrl;
+      saveModal.classList.add('visible');
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        lastGeneratedBlob = blob;
+        if (lastBlobUrl) {
+          try { URL.revokeObjectURL(lastBlobUrl); } catch (e) {}
+        }
+        lastBlobUrl = URL.createObjectURL(blob);
+        savePreviewImg.src = lastBlobUrl;
+        triggerNativeShare(blob);
+      }, 'image/png');
+    }
+
+    document.getElementById('btn-save').addEventListener('click', (e) => {
+      e.preventDefault();
+      openSaveWorkflow();
+    });
+
+    modalShareBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (lastGeneratedBlob) {
+        triggerNativeShare(lastGeneratedBlob);
+      }
+    });
+
+    modalCloseBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      saveModal.classList.remove('visible');
+    });
+
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) {
+        saveModal.classList.remove('visible');
+      }
+    });
+
+    /* =========================================================================
+       INSERIMENTO ETICHETTA TESTO / FORMULA ("A")
+       ========================================================================= */
+    const labelModal = document.getElementById('label-modal');
+    const labelTextInput = document.getElementById('label-text-input');
+    const labelChemChips = document.getElementById('label-chem-chips');
+    const CHEM_SUBSCRIPTS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉', '⁺', '⁻'];
+
+    CHEM_SUBSCRIPTS.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-chip';
+      btn.textContent = ch;
+      btn.addEventListener('click', () => {
+        labelTextInput.value = (labelTextInput.value + ch).slice(0, 32);
+        labelTextInput.focus();
+      });
+      labelChemChips.appendChild(btn);
+    });
+
+    function openLabelModal() {
+      if (is3DMode) toggle3D(false);
+      if (activeBondTypeId !== null) setBondMode(null);
+      selectedId = null;
+      selectedBondId = null;
+      hideContextMenu();
+      labelTextInput.value = '';
+      labelModal.classList.add('visible');
+      setTimeout(() => labelTextInput.focus(), 50);
+    }
+
+    function closeLabelModal() {
+      labelModal.classList.remove('visible');
+    }
+
+    function confirmAddLabel() {
+      const text = (labelTextInput.value || '').trim().slice(0, 32);
+      closeLabelModal();
+      if (!text) return;
+      const boardRect = boardEl.getBoundingClientRect();
+      const centerWorld = screenToWorld(boardRect.left + boardRect.width / 2, boardRect.top + boardRect.height / 2);
+      const tempItem = { id: nextId++, kind: 'text_label', label: text, x: 0, y: 0, rot: 0, level: 0 };
+      const d = getDims(tempItem);
+      const offset = (spawnCascade % 5) * CELL;
+      spawnCascade++;
+      tempItem.x = snapForItem(tempItem, centerWorld.x - d.w / 2 + offset);
+      tempItem.y = snapForItem(tempItem, centerWorld.y - d.h / 2 + offset);
+      items.push(tempItem);
+      selectedId = tempItem.id;
+      recomputeStackLevels();
+      saveState();
+      render();
+      showContextMenuFor(tempItem);
+    }
+
+    document.getElementById('btn-add-label').addEventListener('click', (e) => {
+      e.preventDefault();
+      openLabelModal();
+    });
+    document.getElementById('label-confirm-btn').addEventListener('click', confirmAddLabel);
+    document.getElementById('label-cancel-btn').addEventListener('click', closeLabelModal);
+    document.getElementById('label-close-top').addEventListener('click', closeLabelModal);
+    labelModal.addEventListener('click', (e) => {
+      if (e.target === labelModal) closeLabelModal();
+    });
+    labelTextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmAddLabel();
+      }
+    });
+
+    /* =========================================================================
+       AVVIO IMMEDIATO & RIPRISTINO DA MEMORIA
+       ========================================================================= */
+    initOptionsStaticControls();
+    initPalette();
+    bind3DGestures();
+    if (!loadState()) {
+      render();
+    }
+  </script>
+</body>
+</html>
