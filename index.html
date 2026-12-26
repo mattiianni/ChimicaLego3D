@@ -11,6 +11,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Chimica LEGO" />
   <meta name="theme-color" content="#4f46e5" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
     * {
       box-sizing: border-box;
@@ -4142,6 +4146,49 @@
     bind3DGestures();
     if (!loadState()) {
       render();
+    }
+    /* PWA_AUTO_REFRESH */
+    const APP_VERSION = '1798290357';
+    if (location.protocol.startsWith('http')) {
+      let reloadingForUpdate = false;
+      const checkAppUpdate = async () => {
+        if (reloadingForUpdate) return;
+        try {
+          const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.v && data.v !== APP_VERSION) {
+            reloadingForUpdate = true;
+            try { saveState(); } catch (e) {}
+            location.reload();
+          }
+        } catch (e) {}
+      };
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js?v=' + APP_VERSION).then((reg) => {
+          try { reg.update(); } catch (e) {}
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              try { reg.update(); } catch (e) {}
+              checkAppUpdate();
+            }
+          });
+        }).catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!reloadingForUpdate) {
+            reloadingForUpdate = true;
+            try { saveState(); } catch (e) {}
+            location.reload();
+          }
+        });
+      } else {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkAppUpdate();
+        });
+      }
+      window.addEventListener('pageshow', checkAppUpdate);
+      checkAppUpdate();
     }
   </script>
 </body>
