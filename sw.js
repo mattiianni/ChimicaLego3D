@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chimica-lego-1798290412';
+const CACHE_NAME = 'chimica-lego-1798290532';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
